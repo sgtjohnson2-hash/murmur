@@ -1,924 +1,998 @@
 {
- "editor": {
-  "allAngles": false,
-  "entityTextureMode": false
- },
- "textureWidth": 32,
- "textureHeight": 32,
- "textures": {
-  "skin": "murmur:entity/crawler"
- },
- "elements": [
-  {
-   "name": "Body",
-   "from": [
-    4,
-    2,
-    5
-   ],
-   "to": [
-    12,
-    6,
-    11
-   ],
-   "rotationOrigin": [
-    8,
-    3,
-    8
-   ],
-   "faces": {
-    "north": {
-     "texture": "#skin",
-     "uv": [
-      3,
-      18,
-      11,
-      22
-     ]
-    },
-    "south": {
-     "texture": "#skin",
-     "uv": [
-      11,
-      18,
-      19,
-      22
-     ]
-    },
-    "east": {
-     "texture": "#skin",
-     "uv": [
-      17,
-      18,
-      23,
-      22
-     ]
-    },
-    "west": {
-     "texture": "#skin",
-     "uv": [
-      23,
-      18,
-      29,
-      22
-     ]
-    },
-    "up": {
-     "texture": "#skin",
-     "uv": [
-      3,
-      24,
-      11,
-      30
-     ]
-    },
-    "down": {
-     "texture": "#skin",
-     "uv": [
-      11,
-      24,
-      19,
-      30
-     ]
-    }
-   },
-   "children": [
+  "editor": {
+    "allAngles": false,
+    "entityTextureMode": false
+  },
+  "textureWidth": 32,
+  "textureHeight": 32,
+  "textures": {
+    "skin": "murmur:entity/crawler"
+  },
+  "elements": [
     {
-     "name": "Maw",
-     "from": [
-      -2.5,
-      0,
-      1
-     ],
-     "to": [
-      0.5,
-      3.5,
-      5
-     ],
-     "rotationOrigin": [
-      0.5,
-      1.5,
-      3
-     ],
-     "faces": {
-      "north": {
-       "texture": "#skin",
-       "uv": [
-        16.0,
-        19.5,
-        19.0,
-        23.0
-       ]
-      },
-      "south": {
-       "texture": "#skin",
-       "uv": [
-        19.0,
-        19.5,
-        22.0,
-        23.0
-       ]
-      },
-      "east": {
-       "texture": "#skin",
-       "uv": [
-        23.0,
-        19.5,
-        27.0,
-        23.0
-       ]
-      },
-      "west": {
-       "texture": "#skin",
-       "uv": [
-        27.0,
-        19.5,
-        31.0,
-        23.0
-       ]
-      },
-      "up": {
-       "texture": "#skin",
-       "uv": [
-        16.0,
-        23.5,
-        19.0,
-        27.5
-       ]
-      },
-      "down": {
-       "texture": "#skin",
-       "uv": [
-        19.0,
-        23.5,
-        22.0,
-        27.5
-       ]
-      }
-     }
-    },
-    {
-     "name": "Sac",
-     "from": [
-      4,
-      3,
-      1
-     ],
-     "to": [
-      8,
-      7,
-      5
-     ],
-     "rotationOrigin": [
-      6.0,
-      5.0,
-      3.0
-     ],
-     "faces": {
-      "north": {
-       "texture": "#skin",
-       "uv": [
-        0,
-        0,
+      "name": "Body",
+      "from": [
         4,
-        4
-       ]
-      },
-      "south": {
-       "texture": "#skin",
-       "uv": [
-        0,
-        0,
-        4,
-        4
-       ]
-      },
-      "east": {
-       "texture": "#skin",
-       "uv": [
-        0,
-        0,
-        4,
-        4
-       ]
-      },
-      "west": {
-       "texture": "#skin",
-       "uv": [
-        0,
-        0,
-        4,
-        4
-       ]
-      },
-      "up": {
-       "texture": "#skin",
-       "uv": [
-        0,
-        0,
-        4,
-        4
-       ]
-      },
-      "down": {
-       "texture": "#skin",
-       "uv": [
-        0,
-        0,
-        4,
-        4
-       ]
-      }
-     }
-    },
-    {
-     "name": "LegL0",
-     "from": [
-      1,
-      -2,
-      -2
-     ],
-     "to": [
-      2,
-      1.5,
-      0
-     ],
-     "rotationOrigin": [
-      1.5,
-      1.5,
-      0
-     ],
-     "faces": {
-      "north": {
-       "texture": "#skin",
-       "uv": [
-        11,
-        10.0,
+        2,
+        5
+      ],
+      "to": [
         12,
-        13.5
-       ]
-      },
-      "south": {
-       "texture": "#skin",
-       "uv": [
-        12,
-        10.0,
-        13,
-        13.5
-       ]
-      },
-      "east": {
-       "texture": "#skin",
-       "uv": [
-        13,
-        10.0,
-        15,
-        13.5
-       ]
-      },
-      "west": {
-       "texture": "#skin",
-       "uv": [
-        15,
-        10.0,
-        17,
-        13.5
-       ]
-      },
-      "up": {
-       "texture": "#skin",
-       "uv": [
-        11,
-        13.5,
-        12,
-        15.5
-       ]
-      },
-      "down": {
-       "texture": "#skin",
-       "uv": [
-        12,
-        13.5,
-        13,
-        15.5
-       ]
-      }
-     },
-     "rotationX": -35
-    },
-    {
-     "name": "LegR0",
-     "from": [
-      1,
-      -2,
-      6
-     ],
-     "to": [
-      2,
-      1.5,
-      8
-     ],
-     "rotationOrigin": [
-      1.5,
-      1.5,
-      6
-     ],
-     "faces": {
-      "north": {
-       "texture": "#skin",
-       "uv": [
-        14,
-        15.5,
-        15,
-        19.0
-       ]
-      },
-      "south": {
-       "texture": "#skin",
-       "uv": [
-        15,
-        15.5,
-        16,
-        19.0
-       ]
-      },
-      "east": {
-       "texture": "#skin",
-       "uv": [
-        16,
-        15.5,
-        18,
-        19.0
-       ]
-      },
-      "west": {
-       "texture": "#skin",
-       "uv": [
-        18,
-        15.5,
-        20,
-        19.0
-       ]
-      },
-      "up": {
-       "texture": "#skin",
-       "uv": [
-        14,
-        17.5,
-        15,
-        19.5
-       ]
-      },
-      "down": {
-       "texture": "#skin",
-       "uv": [
-        15,
-        17.5,
-        16,
-        19.5
-       ]
-      }
-     },
-     "rotationX": 35
-    },
-    {
-     "name": "LegL1",
-     "from": [
-      4,
-      -2,
-      -2
-     ],
-     "to": [
-      5,
-      1.5,
-      0
-     ],
-     "rotationOrigin": [
-      4.5,
-      1.5,
-      0
-     ],
-     "faces": {
-      "north": {
-       "texture": "#skin",
-       "uv": [
-        17,
-        4.5,
-        18,
-        8.0
-       ]
-      },
-      "south": {
-       "texture": "#skin",
-       "uv": [
-        18,
-        4.5,
-        19,
-        8.0
-       ]
-      },
-      "east": {
-       "texture": "#skin",
-       "uv": [
-        20,
-        4.5,
-        22,
-        8.0
-       ]
-      },
-      "west": {
-       "texture": "#skin",
-       "uv": [
-        22,
-        4.5,
-        24,
-        8.0
-       ]
-      },
-      "up": {
-       "texture": "#skin",
-       "uv": [
-        17,
-        6.5,
-        18,
-        8.5
-       ]
-      },
-      "down": {
-       "texture": "#skin",
-       "uv": [
-        18,
-        6.5,
-        19,
-        8.5
-       ]
-      }
-     },
-     "rotationX": -35
-    },
-    {
-     "name": "LegR1",
-     "from": [
-      4,
-      -2,
-      6
-     ],
-     "to": [
-      5,
-      1.5,
-      8
-     ],
-     "rotationOrigin": [
-      4.5,
-      1.5,
-      6
-     ],
-     "faces": {
-      "north": {
-       "texture": "#skin",
-       "uv": [
-        11,
-        21.0,
-        12,
-        24.5
-       ]
-      },
-      "south": {
-       "texture": "#skin",
-       "uv": [
-        12,
-        21.0,
-        13,
-        24.5
-       ]
-      },
-      "east": {
-       "texture": "#skin",
-       "uv": [
-        13,
-        21.0,
-        15,
-        24.5
-       ]
-      },
-      "west": {
-       "texture": "#skin",
-       "uv": [
-        15,
-        21.0,
-        17,
-        24.5
-       ]
-      },
-      "up": {
-       "texture": "#skin",
-       "uv": [
-        11,
-        24.5,
-        12,
-        26.5
-       ]
-      },
-      "down": {
-       "texture": "#skin",
-       "uv": [
-        12,
-        24.5,
-        13,
-        26.5
-       ]
-      }
-     },
-     "rotationX": 35
-    },
-    {
-     "name": "LegL2",
-     "from": [
-      7,
-      -2,
-      -2
-     ],
-     "to": [
-      8,
-      1.5,
-      0
-     ],
-     "rotationOrigin": [
-      7.5,
-      1.5,
-      0
-     ],
-     "faces": {
-      "north": {
-       "texture": "#skin",
-       "uv": [
+        6,
+        11
+      ],
+      "rotationOrigin": [
         8,
-        6.5,
-        9,
-        10.0
-       ]
+        3,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#skin",
+          "uv": [
+            3,
+            18,
+            11,
+            22
+          ]
+        },
+        "south": {
+          "texture": "#skin",
+          "uv": [
+            11,
+            18,
+            19,
+            22
+          ]
+        },
+        "east": {
+          "texture": "#skin",
+          "uv": [
+            17,
+            18,
+            23,
+            22
+          ]
+        },
+        "west": {
+          "texture": "#skin",
+          "uv": [
+            23,
+            18,
+            29,
+            22
+          ]
+        },
+        "up": {
+          "texture": "#skin",
+          "uv": [
+            3,
+            24,
+            11,
+            30
+          ]
+        },
+        "down": {
+          "texture": "#skin",
+          "uv": [
+            11,
+            24,
+            19,
+            30
+          ]
+        }
       },
-      "south": {
-       "texture": "#skin",
-       "uv": [
-        9,
-        6.5,
-        10,
-        10.0
-       ]
-      },
-      "east": {
-       "texture": "#skin",
-       "uv": [
-        11,
-        6.5,
-        13,
-        10.0
-       ]
-      },
-      "west": {
-       "texture": "#skin",
-       "uv": [
-        13,
-        6.5,
-        15,
-        10.0
-       ]
-      },
-      "up": {
-       "texture": "#skin",
-       "uv": [
-        8,
-        8.5,
-        9,
-        10.5
-       ]
-      },
-      "down": {
-       "texture": "#skin",
-       "uv": [
-        9,
-        8.5,
-        10,
-        10.5
-       ]
-      }
-     },
-     "rotationX": -35
-    },
-    {
-     "name": "LegR2",
-     "from": [
-      7,
-      -2,
-      6
-     ],
-     "to": [
-      8,
-      1.5,
-      8
-     ],
-     "rotationOrigin": [
-      7.5,
-      1.5,
-      6
-     ],
-     "faces": {
-      "north": {
-       "texture": "#skin",
-       "uv": [
-        8,
-        18.0,
-        9,
-        21.5
-       ]
-      },
-      "south": {
-       "texture": "#skin",
-       "uv": [
-        9,
-        18.0,
-        10,
-        21.5
-       ]
-      },
-      "east": {
-       "texture": "#skin",
-       "uv": [
-        11,
-        18.0,
-        13,
-        21.5
-       ]
-      },
-      "west": {
-       "texture": "#skin",
-       "uv": [
-        13,
-        18.0,
-        15,
-        21.5
-       ]
-      },
-      "up": {
-       "texture": "#skin",
-       "uv": [
-        8,
-        21.5,
-        9,
-        23.5
-       ]
-      },
-      "down": {
-       "texture": "#skin",
-       "uv": [
-        9,
-        21.5,
-        10,
-        23.5
-       ]
-      }
-     },
-     "rotationX": 35
+      "children": [
+        {
+          "name": "Maw",
+          "from": [
+            -2.5,
+            0,
+            1
+          ],
+          "to": [
+            0.5,
+            3.5,
+            5
+          ],
+          "rotationOrigin": [
+            0.5,
+            1.5,
+            3
+          ],
+          "faces": {
+            "north": {
+              "texture": "#skin",
+              "uv": [
+                16.0,
+                19.5,
+                19.0,
+                23.0
+              ]
+            },
+            "south": {
+              "texture": "#skin",
+              "uv": [
+                19.0,
+                19.5,
+                22.0,
+                23.0
+              ]
+            },
+            "east": {
+              "texture": "#skin",
+              "uv": [
+                23.0,
+                19.5,
+                27.0,
+                23.0
+              ]
+            },
+            "west": {
+              "texture": "#skin",
+              "uv": [
+                27.0,
+                19.5,
+                31.0,
+                23.0
+              ]
+            },
+            "up": {
+              "texture": "#skin",
+              "uv": [
+                16.0,
+                23.5,
+                19.0,
+                27.5
+              ]
+            },
+            "down": {
+              "texture": "#skin",
+              "uv": [
+                19.0,
+                23.5,
+                22.0,
+                27.5
+              ]
+            }
+          }
+        },
+        {
+          "name": "Sac",
+          "from": [
+            4,
+            3,
+            1
+          ],
+          "to": [
+            8,
+            7,
+            5
+          ],
+          "rotationOrigin": [
+            6.0,
+            5.0,
+            3.0
+          ],
+          "faces": {
+            "north": {
+              "texture": "#skin",
+              "uv": [
+                0,
+                0,
+                4,
+                4
+              ]
+            },
+            "south": {
+              "texture": "#skin",
+              "uv": [
+                0,
+                0,
+                4,
+                4
+              ]
+            },
+            "east": {
+              "texture": "#skin",
+              "uv": [
+                0,
+                0,
+                4,
+                4
+              ]
+            },
+            "west": {
+              "texture": "#skin",
+              "uv": [
+                0,
+                0,
+                4,
+                4
+              ]
+            },
+            "up": {
+              "texture": "#skin",
+              "uv": [
+                0,
+                0,
+                4,
+                4
+              ]
+            },
+            "down": {
+              "texture": "#skin",
+              "uv": [
+                0,
+                0,
+                4,
+                4
+              ]
+            }
+          }
+        },
+        {
+          "name": "LegL0",
+          "from": [
+            1,
+            -2,
+            -2
+          ],
+          "to": [
+            2,
+            1.5,
+            0
+          ],
+          "rotationOrigin": [
+            1.5,
+            1.5,
+            0
+          ],
+          "faces": {
+            "north": {
+              "texture": "#skin",
+              "uv": [
+                11,
+                10.0,
+                12,
+                13.5
+              ]
+            },
+            "south": {
+              "texture": "#skin",
+              "uv": [
+                12,
+                10.0,
+                13,
+                13.5
+              ]
+            },
+            "east": {
+              "texture": "#skin",
+              "uv": [
+                13,
+                10.0,
+                15,
+                13.5
+              ]
+            },
+            "west": {
+              "texture": "#skin",
+              "uv": [
+                15,
+                10.0,
+                17,
+                13.5
+              ]
+            },
+            "up": {
+              "texture": "#skin",
+              "uv": [
+                11,
+                13.5,
+                12,
+                15.5
+              ]
+            },
+            "down": {
+              "texture": "#skin",
+              "uv": [
+                12,
+                13.5,
+                13,
+                15.5
+              ]
+            }
+          },
+          "rotationX": -35
+        },
+        {
+          "name": "LegR0",
+          "from": [
+            1,
+            -2,
+            6
+          ],
+          "to": [
+            2,
+            1.5,
+            8
+          ],
+          "rotationOrigin": [
+            1.5,
+            1.5,
+            6
+          ],
+          "faces": {
+            "north": {
+              "texture": "#skin",
+              "uv": [
+                14,
+                15.5,
+                15,
+                19.0
+              ]
+            },
+            "south": {
+              "texture": "#skin",
+              "uv": [
+                15,
+                15.5,
+                16,
+                19.0
+              ]
+            },
+            "east": {
+              "texture": "#skin",
+              "uv": [
+                16,
+                15.5,
+                18,
+                19.0
+              ]
+            },
+            "west": {
+              "texture": "#skin",
+              "uv": [
+                18,
+                15.5,
+                20,
+                19.0
+              ]
+            },
+            "up": {
+              "texture": "#skin",
+              "uv": [
+                14,
+                17.5,
+                15,
+                19.5
+              ]
+            },
+            "down": {
+              "texture": "#skin",
+              "uv": [
+                15,
+                17.5,
+                16,
+                19.5
+              ]
+            }
+          },
+          "rotationX": 35
+        },
+        {
+          "name": "LegL1",
+          "from": [
+            4,
+            -2,
+            -2
+          ],
+          "to": [
+            5,
+            1.5,
+            0
+          ],
+          "rotationOrigin": [
+            4.5,
+            1.5,
+            0
+          ],
+          "faces": {
+            "north": {
+              "texture": "#skin",
+              "uv": [
+                17,
+                4.5,
+                18,
+                8.0
+              ]
+            },
+            "south": {
+              "texture": "#skin",
+              "uv": [
+                18,
+                4.5,
+                19,
+                8.0
+              ]
+            },
+            "east": {
+              "texture": "#skin",
+              "uv": [
+                20,
+                4.5,
+                22,
+                8.0
+              ]
+            },
+            "west": {
+              "texture": "#skin",
+              "uv": [
+                22,
+                4.5,
+                24,
+                8.0
+              ]
+            },
+            "up": {
+              "texture": "#skin",
+              "uv": [
+                17,
+                6.5,
+                18,
+                8.5
+              ]
+            },
+            "down": {
+              "texture": "#skin",
+              "uv": [
+                18,
+                6.5,
+                19,
+                8.5
+              ]
+            }
+          },
+          "rotationX": -35
+        },
+        {
+          "name": "LegR1",
+          "from": [
+            4,
+            -2,
+            6
+          ],
+          "to": [
+            5,
+            1.5,
+            8
+          ],
+          "rotationOrigin": [
+            4.5,
+            1.5,
+            6
+          ],
+          "faces": {
+            "north": {
+              "texture": "#skin",
+              "uv": [
+                11,
+                21.0,
+                12,
+                24.5
+              ]
+            },
+            "south": {
+              "texture": "#skin",
+              "uv": [
+                12,
+                21.0,
+                13,
+                24.5
+              ]
+            },
+            "east": {
+              "texture": "#skin",
+              "uv": [
+                13,
+                21.0,
+                15,
+                24.5
+              ]
+            },
+            "west": {
+              "texture": "#skin",
+              "uv": [
+                15,
+                21.0,
+                17,
+                24.5
+              ]
+            },
+            "up": {
+              "texture": "#skin",
+              "uv": [
+                11,
+                24.5,
+                12,
+                26.5
+              ]
+            },
+            "down": {
+              "texture": "#skin",
+              "uv": [
+                12,
+                24.5,
+                13,
+                26.5
+              ]
+            }
+          },
+          "rotationX": 35
+        },
+        {
+          "name": "LegL2",
+          "from": [
+            7,
+            -2,
+            -2
+          ],
+          "to": [
+            8,
+            1.5,
+            0
+          ],
+          "rotationOrigin": [
+            7.5,
+            1.5,
+            0
+          ],
+          "faces": {
+            "north": {
+              "texture": "#skin",
+              "uv": [
+                8,
+                6.5,
+                9,
+                10.0
+              ]
+            },
+            "south": {
+              "texture": "#skin",
+              "uv": [
+                9,
+                6.5,
+                10,
+                10.0
+              ]
+            },
+            "east": {
+              "texture": "#skin",
+              "uv": [
+                11,
+                6.5,
+                13,
+                10.0
+              ]
+            },
+            "west": {
+              "texture": "#skin",
+              "uv": [
+                13,
+                6.5,
+                15,
+                10.0
+              ]
+            },
+            "up": {
+              "texture": "#skin",
+              "uv": [
+                8,
+                8.5,
+                9,
+                10.5
+              ]
+            },
+            "down": {
+              "texture": "#skin",
+              "uv": [
+                9,
+                8.5,
+                10,
+                10.5
+              ]
+            }
+          },
+          "rotationX": -35
+        },
+        {
+          "name": "LegR2",
+          "from": [
+            7,
+            -2,
+            6
+          ],
+          "to": [
+            8,
+            1.5,
+            8
+          ],
+          "rotationOrigin": [
+            7.5,
+            1.5,
+            6
+          ],
+          "faces": {
+            "north": {
+              "texture": "#skin",
+              "uv": [
+                8,
+                18.0,
+                9,
+                21.5
+              ]
+            },
+            "south": {
+              "texture": "#skin",
+              "uv": [
+                9,
+                18.0,
+                10,
+                21.5
+              ]
+            },
+            "east": {
+              "texture": "#skin",
+              "uv": [
+                11,
+                18.0,
+                13,
+                21.5
+              ]
+            },
+            "west": {
+              "texture": "#skin",
+              "uv": [
+                13,
+                18.0,
+                15,
+                21.5
+              ]
+            },
+            "up": {
+              "texture": "#skin",
+              "uv": [
+                8,
+                21.5,
+                9,
+                23.5
+              ]
+            },
+            "down": {
+              "texture": "#skin",
+              "uv": [
+                9,
+                21.5,
+                10,
+                23.5
+              ]
+            }
+          },
+          "rotationX": 35
+        }
+      ]
     }
-   ]
-  }
- ],
- "animations": [
-  {
-   "name": "walk",
-   "code": "walk",
-   "quantityframes": 12,
-   "onActivityStopped": "EaseOut",
-   "onAnimationEnd": "Repeat",
-   "keyframes": [
+  ],
+  "animations": [
     {
-     "frame": 0,
-     "elements": {
-      "LegL0": {
-       "rotationZ": 30
-      },
-      "LegL1": {
-       "rotationZ": -30
-      },
-      "LegL2": {
-       "rotationZ": 30
-      },
-      "LegR0": {
-       "rotationZ": -30
-      },
-      "LegR1": {
-       "rotationZ": 30
-      },
-      "LegR2": {
-       "rotationZ": -30
-      }
-     }
+      "name": "walk",
+      "code": "walk",
+      "quantityframes": 12,
+      "onActivityStopped": "EaseOut",
+      "onAnimationEnd": "Repeat",
+      "keyframes": [
+        {
+          "frame": 0,
+          "elements": {
+            "LegL0": {
+              "rotationZ": 30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegL1": {
+              "rotationZ": -30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegL2": {
+              "rotationZ": 30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegR0": {
+              "rotationZ": -30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegR1": {
+              "rotationZ": 30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegR2": {
+              "rotationZ": -30,
+              "rotationX": 0,
+              "rotationY": 0
+            }
+          }
+        },
+        {
+          "frame": 6,
+          "elements": {
+            "LegL0": {
+              "rotationZ": -30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegL1": {
+              "rotationZ": 30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegL2": {
+              "rotationZ": -30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegR0": {
+              "rotationZ": 30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegR1": {
+              "rotationZ": -30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegR2": {
+              "rotationZ": 30,
+              "rotationX": 0,
+              "rotationY": 0
+            }
+          }
+        }
+      ]
     },
     {
-     "frame": 6,
-     "elements": {
-      "LegL0": {
-       "rotationZ": -30
-      },
-      "LegL1": {
-       "rotationZ": 30
-      },
-      "LegL2": {
-       "rotationZ": -30
-      },
-      "LegR0": {
-       "rotationZ": 30
-      },
-      "LegR1": {
-       "rotationZ": -30
-      },
-      "LegR2": {
-       "rotationZ": 30
-      }
-     }
+      "name": "run",
+      "code": "run",
+      "quantityframes": 8,
+      "onActivityStopped": "EaseOut",
+      "onAnimationEnd": "Repeat",
+      "keyframes": [
+        {
+          "frame": 0,
+          "elements": {
+            "LegL0": {
+              "rotationZ": 30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegL1": {
+              "rotationZ": -30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegL2": {
+              "rotationZ": 30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegR0": {
+              "rotationZ": -30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegR1": {
+              "rotationZ": 30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegR2": {
+              "rotationZ": -30,
+              "rotationX": 0,
+              "rotationY": 0
+            }
+          }
+        },
+        {
+          "frame": 4,
+          "elements": {
+            "LegL0": {
+              "rotationZ": -30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegL1": {
+              "rotationZ": 30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegL2": {
+              "rotationZ": -30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegR0": {
+              "rotationZ": 30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegR1": {
+              "rotationZ": -30,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "LegR2": {
+              "rotationZ": 30,
+              "rotationX": 0,
+              "rotationY": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "idle",
+      "code": "idle",
+      "quantityframes": 40,
+      "onActivityStopped": "EaseOut",
+      "onAnimationEnd": "Repeat",
+      "keyframes": [
+        {
+          "frame": 0,
+          "elements": {
+            "Sac": {
+              "offsetY": 0,
+              "offsetX": 0,
+              "offsetZ": 0
+            }
+          }
+        },
+        {
+          "frame": 20,
+          "elements": {
+            "Sac": {
+              "offsetY": 0.6,
+              "scaleX": 1.1,
+              "scaleZ": 1.1,
+              "offsetX": 0,
+              "offsetZ": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "attack",
+      "code": "attack",
+      "quantityframes": 14,
+      "onActivityStopped": "EaseOut",
+      "onAnimationEnd": "Stop",
+      "keyframes": [
+        {
+          "frame": 0,
+          "elements": {
+            "Body": {
+              "rotationZ": 0,
+              "rotationX": 0,
+              "rotationY": 0
+            }
+          }
+        },
+        {
+          "frame": 5,
+          "elements": {
+            "Body": {
+              "rotationZ": -20,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "Maw": {
+              "rotationZ": 25,
+              "rotationX": 0,
+              "rotationY": 0
+            }
+          }
+        },
+        {
+          "frame": 13,
+          "elements": {
+            "Body": {
+              "rotationZ": 0,
+              "rotationX": 0,
+              "rotationY": 0
+            },
+            "Maw": {
+              "rotationZ": 0,
+              "rotationX": 0,
+              "rotationY": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "hurt",
+      "code": "hurt",
+      "quantityframes": 8,
+      "onActivityStopped": "EaseOut",
+      "onAnimationEnd": "Stop",
+      "keyframes": [
+        {
+          "frame": 0,
+          "elements": {
+            "Body": {
+              "offsetY": 0,
+              "offsetX": 0,
+              "offsetZ": 0
+            }
+          }
+        },
+        {
+          "frame": 3,
+          "elements": {
+            "Body": {
+              "offsetY": 1,
+              "offsetX": 0,
+              "offsetZ": 0
+            }
+          }
+        },
+        {
+          "frame": 7,
+          "elements": {
+            "Body": {
+              "offsetY": 0,
+              "offsetX": 0,
+              "offsetZ": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "die",
+      "code": "die",
+      "quantityframes": 16,
+      "onActivityStopped": "PlayTillEnd",
+      "onAnimationEnd": "Hold",
+      "keyframes": [
+        {
+          "frame": 0,
+          "elements": {
+            "Body": {
+              "rotationX": 0,
+              "rotationY": 0,
+              "rotationZ": 0
+            }
+          }
+        },
+        {
+          "frame": 12,
+          "elements": {
+            "Body": {
+              "rotationX": 180,
+              "offsetY": 4,
+              "rotationY": 0,
+              "rotationZ": 0,
+              "offsetX": 0,
+              "offsetZ": 0
+            }
+          }
+        }
+      ]
     }
-   ]
-  },
-  {
-   "name": "run",
-   "code": "run",
-   "quantityframes": 8,
-   "onActivityStopped": "EaseOut",
-   "onAnimationEnd": "Repeat",
-   "keyframes": [
-    {
-     "frame": 0,
-     "elements": {
-      "LegL0": {
-       "rotationZ": 30
-      },
-      "LegL1": {
-       "rotationZ": -30
-      },
-      "LegL2": {
-       "rotationZ": 30
-      },
-      "LegR0": {
-       "rotationZ": -30
-      },
-      "LegR1": {
-       "rotationZ": 30
-      },
-      "LegR2": {
-       "rotationZ": -30
-      }
-     }
-    },
-    {
-     "frame": 4,
-     "elements": {
-      "LegL0": {
-       "rotationZ": -30
-      },
-      "LegL1": {
-       "rotationZ": 30
-      },
-      "LegL2": {
-       "rotationZ": -30
-      },
-      "LegR0": {
-       "rotationZ": 30
-      },
-      "LegR1": {
-       "rotationZ": -30
-      },
-      "LegR2": {
-       "rotationZ": 30
-      }
-     }
-    }
-   ]
-  },
-  {
-   "name": "idle",
-   "code": "idle",
-   "quantityframes": 40,
-   "onActivityStopped": "EaseOut",
-   "onAnimationEnd": "Repeat",
-   "keyframes": [
-    {
-     "frame": 0,
-     "elements": {
-      "Sac": {
-       "offsetY": 0
-      }
-     }
-    },
-    {
-     "frame": 20,
-     "elements": {
-      "Sac": {
-       "offsetY": 0.6,
-       "scaleX": 1.1,
-       "scaleZ": 1.1
-      }
-     }
-    }
-   ]
-  },
-  {
-   "name": "attack",
-   "code": "attack",
-   "quantityframes": 14,
-   "onActivityStopped": "EaseOut",
-   "onAnimationEnd": "Stop",
-   "keyframes": [
-    {
-     "frame": 0,
-     "elements": {
-      "Body": {
-       "rotationZ": 0
-      }
-     }
-    },
-    {
-     "frame": 5,
-     "elements": {
-      "Body": {
-       "rotationZ": -20
-      },
-      "Maw": {
-       "rotationZ": 25
-      }
-     }
-    },
-    {
-     "frame": 13,
-     "elements": {
-      "Body": {
-       "rotationZ": 0
-      },
-      "Maw": {
-       "rotationZ": 0
-      }
-     }
-    }
-   ]
-  },
-  {
-   "name": "hurt",
-   "code": "hurt",
-   "quantityframes": 8,
-   "onActivityStopped": "EaseOut",
-   "onAnimationEnd": "Stop",
-   "keyframes": [
-    {
-     "frame": 0,
-     "elements": {
-      "Body": {
-       "offsetY": 0
-      }
-     }
-    },
-    {
-     "frame": 3,
-     "elements": {
-      "Body": {
-       "offsetY": 1
-      }
-     }
-    },
-    {
-     "frame": 7,
-     "elements": {
-      "Body": {
-       "offsetY": 0
-      }
-     }
-    }
-   ]
-  },
-  {
-   "name": "die",
-   "code": "die",
-   "quantityframes": 16,
-   "onActivityStopped": "PlayTillEnd",
-   "onAnimationEnd": "Hold",
-   "keyframes": [
-    {
-     "frame": 0,
-     "elements": {
-      "Body": {
-       "rotationX": 0
-      }
-     }
-    },
-    {
-     "frame": 12,
-     "elements": {
-      "Body": {
-       "rotationX": 180,
-       "offsetY": 4
-      }
-     }
-    }
-   ]
-  }
- ]
+  ]
 }
