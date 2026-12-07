@@ -25,7 +25,12 @@ namespace Murmur
                 // 0.2.1: clouds and pods no longer need a player nearby (the Order fights it with nobody online)
                 CloudOnlyWithPlayerWithin = 0; SpawnOnlyWithPlayerWithin = 0;
             }
-            ConfigVersion = 3;
+            if (ConfigVersion < 4)
+            {
+                // 0.2.2: clouds go with the wind only (Bill)
+                CloudSeekRange = 0f;
+            }
+            ConfigVersion = 4;
         }
 
         // ---------- Master switches ----------
@@ -174,8 +179,8 @@ namespace Murmur
         public float CloudIntervalSeconds = 90f;
         /// <summary>Clouds are only released when a player is within this many blocks of the tower.</summary>
         public int CloudOnlyWithPlayerWithin = 0;
-        /// <summary>Clouds drift toward living creatures within this range (0 = pure wind).</summary>
-        public float CloudSeekRange = 24f;
+        /// <summary>Clouds drift toward living creatures within this range. 0 (default) = clouds go with the wind only.</summary>
+        public float CloudSeekRange = 0f;
         /// <summary>Blocks per second a cloud moves toward its prey, on top of the wind.</summary>
         public float CloudSeekSpeed = 1.2f;
         public int MaxClouds = 12;

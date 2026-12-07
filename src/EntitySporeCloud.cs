@@ -17,7 +17,6 @@ namespace Murmur
     {
         const string AgeAttr = "murmur:age";
         float secTimer, groundTimer, fireTimer;
-        Vec3d wander = new Vec3d();
         Entity prey;
         float preyTimer = 99;
         long infectedCount;
@@ -48,7 +47,6 @@ namespace Murmur
             // ---- drift with the wind, hover 3-5 blocks over the terrain ----
             var ba = World.BlockAccessor;
             var wind = ba.GetWindSpeedAt(ServerPos.XYZ) ?? new Vec3d();
-            if (World.Rand.NextDouble() < 0.02) wander.Set(World.Rand.NextDouble() - 0.5, 0, World.Rand.NextDouble() - 0.5);
             // drift toward the nearest living thing it can take
             preyTimer += dt;
             if (preyTimer >= 2f && cfg.CloudSeekRange > 0)
@@ -64,8 +62,8 @@ namespace Murmur
                 double d = Math.Sqrt(dx * dx + dz * dz);
                 if (d > 0.5) { sx = dx / d * cfg.CloudSeekSpeed; sz = dz / d * cfg.CloudSeekSpeed; }
             }
-            double vx = (wind.X * cfg.CloudWindSpeed + wander.X * 0.6 + sx) * dt;
-            double vz = (wind.Z * cfg.CloudWindSpeed + wander.Z * 0.6 + sz) * dt;
+            double vx = (wind.X * cfg.CloudWindSpeed + sx) * dt;
+            double vz = (wind.Z * cfg.CloudWindSpeed + sz) * dt;
             var probe = new BlockPos((int)ServerPos.X, 0, (int)ServerPos.Z, ServerPos.Dimension);
             if (ba.GetChunkAtBlockPos(new BlockPos(probe.X, (int)ServerPos.Y, probe.Z, probe.dimension)) == null) { Dissolve(); return; }
             int ground = ba.GetTerrainMapheightAt(probe);
