@@ -1,0 +1,92 @@
+{
+ "editor": {
+  "allAngles": false
+ },
+ "textureWidth": 16,
+ "textureHeight": 16,
+ "textures": {
+  "tendrils": "murmur:block/rottendrils"
+ },
+ "elements": [
+  {
+   "name": "A",
+   "from": [
+    0,
+    0,
+    8
+   ],
+   "to": [
+    16,
+    16,
+    8
+   ],
+   "rotationOrigin": [
+    8,
+    0,
+    8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#tendrils",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#tendrils",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "rotationY": 45,
+   "shade": false
+  },
+  {
+   "name": "B",
+   "from": [
+    0,
+    0,
+    8
+   ],
+   "to": [
+    16,
+    16,
+    8
+   ],
+   "rotationOrigin": [
+    8,
+    0,
+    8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#tendrils",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#tendrils",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "rotationY": -45,
+   "shade": false
+  }
+ ]
+}

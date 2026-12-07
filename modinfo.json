@@ -1,0 +1,12 @@
+{
+  "type": "code",
+  "modid": "murmur",
+  "name": "The Murmur",
+  "version": "0.1.0",
+  "description": "A spreading fungal hive-mind. It rots the soil, takes the beasts, and only dies to fire.",
+  "authors": ["Bill"],
+  "side": "Universal",
+  "requiredOnClient": true,
+  "requiredOnServer": true,
+  "dependencies": { "game": "1.22.0" }
+}

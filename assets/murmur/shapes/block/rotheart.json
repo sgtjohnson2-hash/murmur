@@ -1,0 +1,531 @@
+{
+ "editor": {
+  "allAngles": false,
+  "entityTextureMode": false
+ },
+ "textureWidth": 32,
+ "textureHeight": 32,
+ "textures": {
+  "heart": "murmur:block/rotheart"
+ },
+ "elements": [
+  {
+   "name": "Core",
+   "from": [
+    2,
+    0,
+    2
+   ],
+   "to": [
+    14,
+    10,
+    14
+   ],
+   "rotationOrigin": [
+    8.0,
+    5.0,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#heart",
+     "uv": [
+      13,
+      17,
+      25,
+      27
+     ]
+    },
+    "south": {
+     "texture": "#heart",
+     "uv": [
+      5,
+      17,
+      17,
+      27
+     ]
+    },
+    "east": {
+     "texture": "#heart",
+     "uv": [
+      17,
+      17,
+      29,
+      27
+     ]
+    },
+    "west": {
+     "texture": "#heart",
+     "uv": [
+      9,
+      17,
+      21,
+      27
+     ]
+    },
+    "up": {
+     "texture": "#heart",
+     "uv": [
+      13,
+      7,
+      25,
+      19
+     ]
+    },
+    "down": {
+     "texture": "#heart",
+     "uv": [
+      5,
+      7,
+      17,
+      19
+     ]
+    }
+   }
+  },
+  {
+   "name": "Crown",
+   "from": [
+    4,
+    10,
+    4
+   ],
+   "to": [
+    12,
+    14,
+    12
+   ],
+   "rotationOrigin": [
+    8.0,
+    12.0,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#heart",
+     "uv": [
+      22,
+      18,
+      30,
+      22
+     ]
+    },
+    "south": {
+     "texture": "#heart",
+     "uv": [
+      6,
+      18,
+      14,
+      22
+     ]
+    },
+    "east": {
+     "texture": "#heart",
+     "uv": [
+      14,
+      18,
+      22,
+      22
+     ]
+    },
+    "west": {
+     "texture": "#heart",
+     "uv": [
+      22,
+      18,
+      30,
+      22
+     ]
+    },
+    "up": {
+     "texture": "#heart",
+     "uv": [
+      22,
+      22,
+      30,
+      30
+     ]
+    },
+    "down": {
+     "texture": "#heart",
+     "uv": [
+      6,
+      22,
+      14,
+      30
+     ]
+    }
+   }
+  },
+  {
+   "name": "Glow",
+   "from": [
+    6,
+    14,
+    6
+   ],
+   "to": [
+    10,
+    15.5,
+    10
+   ],
+   "rotationOrigin": [
+    8.0,
+    14.75,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#heart",
+     "uv": [
+      0,
+      0,
+      8,
+      8
+     ]
+    },
+    "south": {
+     "texture": "#heart",
+     "uv": [
+      0,
+      0,
+      8,
+      8
+     ]
+    },
+    "east": {
+     "texture": "#heart",
+     "uv": [
+      0,
+      0,
+      8,
+      8
+     ]
+    },
+    "west": {
+     "texture": "#heart",
+     "uv": [
+      0,
+      0,
+      8,
+      8
+     ]
+    },
+    "up": {
+     "texture": "#heart",
+     "uv": [
+      0,
+      0,
+      8,
+      8
+     ]
+    },
+    "down": {
+     "texture": "#heart",
+     "uv": [
+      0,
+      0,
+      8,
+      8
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lump1",
+   "from": [
+    0.5,
+    0,
+    4
+   ],
+   "to": [
+    2,
+    6,
+    10
+   ],
+   "rotationOrigin": [
+    1.25,
+    3.0,
+    7.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#heart",
+     "uv": [
+      17.5,
+      7,
+      19.0,
+      13
+     ]
+    },
+    "south": {
+     "texture": "#heart",
+     "uv": [
+      19.0,
+      7,
+      20.5,
+      13
+     ]
+    },
+    "east": {
+     "texture": "#heart",
+     "uv": [
+      25.0,
+      7,
+      31.0,
+      13
+     ]
+    },
+    "west": {
+     "texture": "#heart",
+     "uv": [
+      5.0,
+      7,
+      11.0,
+      13
+     ]
+    },
+    "up": {
+     "texture": "#heart",
+     "uv": [
+      17.5,
+      13,
+      19.0,
+      19
+     ]
+    },
+    "down": {
+     "texture": "#heart",
+     "uv": [
+      19.0,
+      13,
+      20.5,
+      19
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lump2",
+   "from": [
+    14,
+    0,
+    5
+   ],
+   "to": [
+    15.5,
+    7,
+    11
+   ],
+   "rotationOrigin": [
+    14.75,
+    3.5,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#heart",
+     "uv": [
+      13.0,
+      10,
+      14.5,
+      17
+     ]
+    },
+    "south": {
+     "texture": "#heart",
+     "uv": [
+      14.5,
+      10,
+      16.0,
+      17
+     ]
+    },
+    "east": {
+     "texture": "#heart",
+     "uv": [
+      16.0,
+      10,
+      22.0,
+      17
+     ]
+    },
+    "west": {
+     "texture": "#heart",
+     "uv": [
+      22.0,
+      10,
+      28.0,
+      17
+     ]
+    },
+    "up": {
+     "texture": "#heart",
+     "uv": [
+      13.0,
+      17,
+      14.5,
+      23
+     ]
+    },
+    "down": {
+     "texture": "#heart",
+     "uv": [
+      14.5,
+      17,
+      16.0,
+      23
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lump3",
+   "from": [
+    5,
+    0,
+    0.5
+   ],
+   "to": [
+    11,
+    5,
+    2
+   ],
+   "rotationOrigin": [
+    8.0,
+    2.5,
+    1.25
+   ],
+   "faces": {
+    "north": {
+     "texture": "#heart",
+     "uv": [
+      10,
+      11,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#heart",
+     "uv": [
+      16,
+      11,
+      22,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#heart",
+     "uv": [
+      17.5,
+      11,
+      19.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#heart",
+     "uv": [
+      19.0,
+      11,
+      20.5,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#heart",
+     "uv": [
+      10,
+      12.5,
+      16,
+      14.0
+     ]
+    },
+    "down": {
+     "texture": "#heart",
+     "uv": [
+      16,
+      12.5,
+      22,
+      14.0
+     ]
+    }
+   }
+  },
+  {
+   "name": "Lump4",
+   "from": [
+    4,
+    0,
+    14
+   ],
+   "to": [
+    10,
+    6,
+    15.5
+   ],
+   "rotationOrigin": [
+    7.0,
+    3.0,
+    14.75
+   ],
+   "faces": {
+    "north": {
+     "texture": "#heart",
+     "uv": [
+      20,
+      21,
+      26,
+      27
+     ]
+    },
+    "south": {
+     "texture": "#heart",
+     "uv": [
+      0,
+      21,
+      6,
+      27
+     ]
+    },
+    "east": {
+     "texture": "#heart",
+     "uv": [
+      1.5,
+      21,
+      3.0,
+      27
+     ]
+    },
+    "west": {
+     "texture": "#heart",
+     "uv": [
+      3.0,
+      21,
+      4.5,
+      27
+     ]
+    },
+    "up": {
+     "texture": "#heart",
+     "uv": [
+      20,
+      27.0,
+      26,
+      28.5
+     ]
+    },
+    "down": {
+     "texture": "#heart",
+     "uv": [
+      0,
+      27.0,
+      6,
+      28.5
+     ]
+    }
+   }
+  }
+ ]
+}

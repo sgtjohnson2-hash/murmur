@@ -1,0 +1,21 @@
+{
+	code: "rotheart",
+	class: "Murmur.BlockRotHeart",
+	creativeinventory: { "general": ["*"], "murmur": ["*"] },
+	attributes: { murmurThreat: true, murmurHeart: true, mapColorCode: "devastation" },
+	drawtype: "json",
+	renderpass: "Opaque",
+	shape: { base: "murmur:block/rotheart" },
+	blockmaterial: "Other",
+	sideopaque: { all: false },
+	sidesolid: { all: false },
+	lightAbsorption: 0,
+	lightHsv: [6, 7, 9],
+	requiredMiningTier: 99,
+	resistance: 100,
+	replaceable: 50,
+	collisionbox: { x1: 0.0625, y1: 0, z1: 0.0625, x2: 0.9375, y2: 0.95, z2: 0.9375 },
+	selectionbox: { x1: 0.0625, y1: 0, z1: 0.0625, x2: 0.9375, y2: 0.95, z2: 0.9375 },
+	drops: [],
+	sounds: { place: "game:block/plant", break: "game:block/plant", hit: "game:block/plant" }
+}

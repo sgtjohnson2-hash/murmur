@@ -1,0 +1,94 @@
+{
+	code: "crawler",
+	class: "Murmur.EntityMurmur",
+	weight: 8,
+	canClimb: true,
+	hitboxSize: { x: 0.6, y: 0.45 },
+	deadHitboxSize: { x: 0.6, y: 0.3 },
+	eyeHeight: 0.3,
+	attributes: {
+		murmurThreat: true,
+		murmurKind: "crawler",
+		killedByInfoText: "murmur:killedby-crawler"
+	},
+	drops: [],
+	client: {
+		renderer: "Shape",
+		shape: { base: "murmur:entity/crawler" },
+		texture: { base: "murmur:entity/crawler" },
+		glowLevel: 40,
+		behaviors: [
+			{ code: "repulseagents" },
+			{ code: "controlledphysics", stepHeight: 1.1251 },
+			{ code: "floatupwhenstuck", onlyWhenDead: true },
+			{ code: "interpolateposition" }
+		],
+		animations: [
+			{ code: "hurt", animation: "hurt", animationSpeed: 2, weight: 10, blendMode: "AddAverage" },
+			{ code: "die", animation: "die", animationSpeed: 1, weight: 10, blendMode: "Average", triggeredBy: { onControls: ["dead"] } },
+			{ code: "idle", animation: "idle", blendMode: "AddAverage", triggeredBy: { defaultAnim: true } },
+			{ code: "walk", animation: "walk", blendMode: "Average" },
+			{ code: "run", animation: "run", blendMode: "Average" },
+			{ code: "attack", animation: "attack", animationSpeed: 1.5, blendMode: "Average", weight: 10 }
+		]
+	},
+	server: {
+		behaviors: [
+			{ code: "repulseagents" },
+			{ code: "controlledphysics", stepHeight: 1.1251 },
+			{ code: "health", currenthealth: 6, maxhealth: 6 },
+			{ code: "deaddecay", hoursToDecay: 1 },
+			{ code: "floatupwhenstuck", onlyWhenDead: true },
+			{ code: "despawn", minPlayerDistance: 128, minSeconds: 1200 },
+			{
+				code: "taskai",
+				aitasks: [
+					{
+						code: "fleeentity",
+						entityCodes: ["player", "knight-*"],
+						priority: 2.5,
+						movespeed: 0.03,
+						seekingRange: 6,
+						fleeingDistance: 16,
+						executionChance: 0.2,
+						animation: "run",
+						animationSpeed: 1.6
+					},
+					{
+						code: "meleeattack",
+						entityCodes: ["wolf-*", "bear-*", "deer-*", "sheep-*", "pig-*", "chicken-*", "hare-*", "fox-*", "moose-*", "goat-*", "raccoon-*", "hyena-*", "gazelle-*", "bison-*", "player", "knight-*"],
+						skipEntityCodes: ["murmur:*"],
+						priority: 2,
+						damage: 1.5,
+						damageTier: 0,
+						mincooldown: 700,
+						maxcooldown: 1400,
+						attackDurationMs: 700,
+						damagePlayerAtMs: 300,
+						animation: "attack",
+						animationSpeed: 1.5
+					},
+					{
+						code: "seekentity",
+						entityCodes: ["wolf-*", "bear-*", "deer-*", "sheep-*", "pig-*", "chicken-*", "hare-*", "fox-*", "moose-*", "goat-*", "raccoon-*", "hyena-*", "gazelle-*", "bison-*"],
+						skipEntityCodes: ["murmur:*"],
+						priority: 1.5,
+						mincooldown: 400,
+						maxcooldown: 800,
+						movespeed: 0.028,
+						seekingRange: 20,
+						animation: "run",
+						animationSpeed: 1.4
+					},
+					{ code: "getoutofwater", priority: 1.4, movespeed: 0.02, animation: "walk", animationSpeed: 1.4 },
+					{ code: "wander", priority: 1.0, movespeed: 0.014, wanderRangeMin: 8, wanderRangeMax: 40, animation: "walk", animationSpeed: 1.3 },
+					{ code: "lookaround", priority: 0.5 }
+				]
+			}
+		]
+	},
+	sounds: {
+		hurt: "game:creature/shiver/hurt",
+		death: "game:creature/shiver/death"
+	}
+}

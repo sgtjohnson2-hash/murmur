@@ -1,0 +1,21 @@
+{
+	code: "rotpod",
+	class: "Murmur.BlockRot",
+	creativeinventory: { "general": ["*"], "murmur": ["*"] },
+	attributes: { murmurThreat: true, murmurPod: true, mapColorCode: "devastation" },
+	drawtype: "json",
+	renderpass: "OpaqueNoCull",
+	shape: { base: "murmur:block/rotpod" },
+	blockmaterial: "Plant",
+	sideopaque: { all: false },
+	sidesolid: { all: false },
+	lightAbsorption: 0,
+	lightHsv: [6, 6, 5],
+	replaceable: 900,
+	resistance: 2,
+	collisionbox: { x1: 0.25, y1: 0, z1: 0.25, x2: 0.75, y2: 0.75, z2: 0.75 },
+	selectionbox: { x1: 0.25, y1: 0, z1: 0.25, x2: 0.75, y2: 0.8, z2: 0.75 },
+	combustibleProps: { burnTemperature: 300, burnDuration: 5 },
+	drops: [],
+	sounds: { place: "game:block/plant", break: "game:block/plant", hit: "game:block/plant" }
+}

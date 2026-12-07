@@ -1,0 +1,88 @@
+{
+	code: "thrall",
+	class: "Murmur.EntityMurmur",
+	weight: 90,
+	canClimb: true,
+	hitboxSize: { x: 0.65, y: 1.55 },
+	deadHitboxSize: { x: 0.9, y: 0.4 },
+	eyeHeight: 1.35,
+	attributes: {
+		murmurThreat: true,
+		murmurKind: "thrall",
+		killedByInfoText: "murmur:killedby-thrall"
+	},
+	drops: [],
+	client: {
+		renderer: "Shape",
+		shape: { base: "murmur:entity/thrall" },
+		texture: { base: "murmur:entity/thrall" },
+		behaviors: [
+			{ code: "repulseagents" },
+			{ code: "controlledphysics", stepHeight: 1.1251 },
+			{ code: "floatupwhenstuck", onlyWhenDead: true },
+			{ code: "interpolateposition" }
+		],
+		animations: [
+			{ code: "hurt", animation: "hurt", animationSpeed: 2, weight: 10, blendMode: "AddAverage" },
+			{ code: "die", animation: "die", animationSpeed: 1, weight: 10, blendMode: "Average", triggeredBy: { onControls: ["dead"] } },
+			{ code: "idle", animation: "idle", blendMode: "AddAverage", easeOutSpeed: 4, triggeredBy: { defaultAnim: true } },
+			{ code: "walk", animation: "walk", blendMode: "Average", easeOutSpeed: 4 },
+			{ code: "run", animation: "run", blendMode: "Average", easeOutSpeed: 4 },
+			{ code: "attack", animation: "attack", animationSpeed: 1.4, blendMode: "Average", weight: 10 }
+		]
+	},
+	server: {
+		behaviors: [
+			{ code: "repulseagents" },
+			{ code: "controlledphysics", stepHeight: 1.1251 },
+			{ code: "health", currenthealth: 24, maxhealth: 24 },
+			{ code: "deaddecay", hoursToDecay: 2 },
+			{ code: "floatupwhenstuck", onlyWhenDead: true },
+			{ code: "despawn", minPlayerDistance: 128, minSeconds: 900 },
+			{
+				code: "taskai",
+				aitasks: [
+					{
+						code: "meleeattack",
+						entityCodes: ["player", "knight-*", "wolf-*", "bear-*", "deer-*", "sheep-*", "pig-*", "chicken-*", "hare-*", "fox-*", "moose-*", "goat-*", "raccoon-*", "hyena-*", "gazelle-*", "bison-*", "ork-*", "surfacegoblin*", "cavegoblin*", "lonehuntergoblin*", "trader-*", "villager-*"],
+						skipEntityCodes: ["murmur:*"],
+						priority: 2,
+						damage: 4,
+						damageTier: 1,
+						damageType: "SlashingAttack",
+						mincooldown: 900,
+						maxcooldown: 1800,
+						attackDurationMs: 1000,
+						damagePlayerAtMs: 450,
+						animation: "attack",
+						animationSpeed: 1.4,
+						sound: "game:creature/drifter-hit"
+					},
+					{
+						code: "seekentity",
+						entityCodes: ["player", "knight-*", "wolf-*", "bear-*", "deer-*", "sheep-*", "pig-*", "chicken-*", "hare-*", "fox-*", "moose-*", "goat-*", "raccoon-*", "hyena-*", "gazelle-*", "bison-*", "ork-*", "surfacegoblin*", "cavegoblin*", "lonehuntergoblin*", "trader-*", "villager-*"],
+						skipEntityCodes: ["murmur:*"],
+						priority: 1.5,
+						mincooldown: 400,
+						maxcooldown: 900,
+						movespeed: 0.02,
+						seekingRange: 18,
+						animation: "run",
+						animationSpeed: 1.2,
+						sound: "game:creature/drifter-aggro"
+					},
+					{ code: "getoutofwater", priority: 1.4, movespeed: 0.015, animation: "walk", animationSpeed: 1.4 },
+					{ code: "wander", priority: 1.0, movespeed: 0.008, animation: "walk", animationSpeed: 1.0, preferredLightLevel: 6 },
+					{ code: "idle", priority: 0.9, minduration: 3000, maxduration: 9000, mincooldown: 4000, maxcooldown: 15000, animation: "idle" },
+					{ code: "lookaround", priority: 0.5 }
+				]
+			}
+		]
+	},
+	sounds: {
+		hurt: "game:creature/drifter-hurt",
+		death: "game:creature/drifter-death",
+		idle: "game:creature/drifter-idle"
+	},
+	idleSoundChance: 0.02
+}

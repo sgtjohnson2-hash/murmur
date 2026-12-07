@@ -1,0 +1,40 @@
+{
+	code: "rot",
+	class: "Murmur.BlockRot",
+	variantgroups: [
+		{ code: "fertility", states: ["verylow", "low", "medium", "compost", "high", "forest"] }
+	],
+	creativeinventory: { "general": ["*"], "murmur": ["*"] },
+	attributes: {
+		murmurThreat: true,
+		mapColorCode: "devastation",
+		canChisel: false
+	},
+	blockmaterial: "Soil",
+	drawtype: "Cube",
+	renderpass: "Opaque",
+	texturesByType: {
+		"*-forest": {
+			up: { base: "murmur:block/rot-top" },
+			down: { base: "game:block/soil/fertlow" },
+			horizontals: { base: "game:block/soil/fertlow", overlays: ["murmur:block/rot-side"] }
+		},
+		"*": {
+			up: { base: "murmur:block/rot-top" },
+			down: { base: "game:block/soil/fert{fertility}" },
+			horizontals: { base: "game:block/soil/fert{fertility}", overlays: ["murmur:block/rot-side"] }
+		}
+	},
+	replaceable: 400,
+	resistance: 1.5,
+	drops: [],
+	sounds: {
+		place: "game:block/dirt",
+		break: "game:block/dirt",
+		hit: "game:block/dirt",
+		walk: "game:walk/grass"
+	},
+	heldTpIdleAnimation: "holdbothhandslarge",
+	heldRightReadyAnimation: "heldblockready",
+	heldTpUseAnimation: "twohandplaceblock"
+}
