@@ -42,7 +42,7 @@ namespace Murmur
 
             float age = WatchedAttributes.GetFloat(AgeAttr) + dt;
             WatchedAttributes.SetFloat(AgeAttr, age);
-            if (age > cfg.CloudLifetimeSeconds) { Dissolve(); return; }
+            if (age > cfg.CloudLifetimeSeconds) { Dissolve("lifetime"); return; }
 
             // ---- drift with the wind, hover 3-5 blocks over the terrain ----
             var ba = World.BlockAccessor;
@@ -65,7 +65,7 @@ namespace Murmur
             double vx = (wind.X * cfg.CloudWindSpeed + sx) * dt;
             double vz = (wind.Z * cfg.CloudWindSpeed + sz) * dt;
             var probe = new BlockPos((int)ServerPos.X, 0, (int)ServerPos.Z, ServerPos.Dimension);
-            if (ba.GetChunkAtBlockPos(new BlockPos(probe.X, (int)ServerPos.Y, probe.Z, probe.dimension)) == null) { Dissolve(); return; }
+            if (ba.GetChunkAtBlockPos(new BlockPos(probe.X, (int)ServerPos.Y, probe.Z, probe.dimension)) == null) { Dissolve("left loaded chunks"); return; }
             int ground = ba.GetTerrainMapheightAt(probe);
             double wantY = ground + 4;
             double vy = Math.Clamp(wantY - ServerPos.Y, -2, 2) * 0.5 * dt;
@@ -102,26 +102,26 @@ namespace Murmur
             }
 
             // ---- fire below or rain kills it ----
-            if (fireTimer >= 2f)
+            if (fireTimer >= 2f && age > 10f) // grace so a cloud can clear its own tower first
             {
                 fireTimer = 0;
                 if (cfg.CloudRainWashout > 0 && weather != null && ground <= ServerPos.Y &&
                     ba.GetRainMapHeightAt(probe.X, probe.Z) <= ServerPos.Y &&
-                    weather.GetPrecipitation(ServerPos.XYZ) > cfg.CloudRainWashout) { Dissolve(); return; }
+                    weather.GetPrecipitation(ServerPos.XYZ) > cfg.CloudRainWashout) { Dissolve("rain"); return; }
                 for (int i = 0; i < 6; i++)
                 {
                     int x = (int)(ServerPos.X + (World.Rand.NextDouble() * 2 - 1) * cfg.CloudRadius);
                     int z = (int)(ServerPos.Z + (World.Rand.NextDouble() * 2 - 1) * cfg.CloudRadius);
                     var gp = new BlockPos(x, 0, z, probe.dimension);
                     gp.Y = ba.GetTerrainMapheightAt(gp) + 1;
-                    if (sys.IsIgnitionSource(gp) || sys.IsIgnitionSource(gp.UpCopy())) { Dissolve(); return; }
+                    if (sys.IsIgnitionSource(gp) || sys.IsIgnitionSource(gp.UpCopy())) { Dissolve("fire at " + gp); return; }
                 }
             }
         }
 
-        void Dissolve()
+        void Dissolve(string why)
         {
-            World.Logger.Notification($"[murmur] spore cloud dissolved at {ServerPos.XYZ.AsBlockPos} after {WatchedAttributes.GetFloat(AgeAttr):0}s, {infectedCount} infection hits");
+            World.Logger.Notification($"[murmur] spore cloud dissolved ({why}) at {ServerPos.XYZ.AsBlockPos} after {WatchedAttributes.GetFloat(AgeAttr):0}s, {infectedCount} infection hits");
             Die(EnumDespawnReason.Expire);
         }
     }

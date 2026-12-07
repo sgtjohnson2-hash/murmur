@@ -30,7 +30,14 @@ namespace Murmur
                 // 0.2.2: clouds go with the wind only (Bill)
                 CloudSeekRange = 0f;
             }
-            ConfigVersion = 4;
+            if (ConfigVersion < 5)
+            {
+                // 0.2.3: live test showed it far too fast for a server and rot contact saturating whole villages
+                SpreadAttemptsPerRound = 3; InfectionPerSecondOnRot = 0.002f; BlockOpsPerSecond = 20;
+                BiomassPerTower = 300; TowerGrowSeconds = 45f; CloudLifetimeSeconds = 120f; CloudRainWashout = 0.5f;
+                CarrierThreshold = 0.5f; CarrierShedChance = 0.01f;
+            }
+            ConfigVersion = 5;
         }
 
         // ---------- Master switches ----------
@@ -45,7 +52,7 @@ namespace Murmur
         /// <summary>Seconds (real time) between spread rounds for every loaded heart.</summary>
         public float SpreadIntervalSeconds = 10f;
         /// <summary>Blocks each heart tries to infect per round. Multiply everything with SpreadMultiplier.</summary>
-        public int SpreadAttemptsPerRound = 6;
+        public int SpreadAttemptsPerRound = 3;
         /// <summary>Global speed knob: 0.5 = half as fast, 2 = twice as fast.</summary>
         public float SpreadMultiplier = 1f;
         /// <summary>Radius of a newborn heart's territory.</summary>
@@ -105,7 +112,7 @@ namespace Murmur
 
         // ---------- Infection ----------
         /// <summary>Infection gained per second while standing on rot. 1.0 = fully taken.</summary>
-        public float InfectionPerSecondOnRot = 0.02f;
+        public float InfectionPerSecondOnRot = 0.002f;
         /// <summary>Infection added by one hit from a Murmur creature.</summary>
         public float InfectionPerHit = 0.12f;
         /// <summary>Infection lost per second while off the rot.</summary>
@@ -147,7 +154,7 @@ namespace Murmur
         // ---------- Server cost (v0.2) ----------
         /// <summary>Hard cap on Murmur block changes per second across the whole world (spread, trees, towers,
         /// spores). The burn wave from fire is separate. Lower this on a weak CPU.</summary>
-        public int BlockOpsPerSecond = 40;
+        public int BlockOpsPerSecond = 20;
         /// <summary>Only hearts in loaded chunks do anything. Additionally, skip hearts with no player within this
         /// many blocks (0 = simulate every loaded heart).</summary>
         public int SimulateOnlyWithPlayerWithin = 0;
@@ -163,12 +170,12 @@ namespace Murmur
         // ---------- Spore towers (v0.2) ----------
         public bool TowersEnabled = true;
         /// <summary>Biomass needed per tower.</summary>
-        public int BiomassPerTower = 150;
+        public int BiomassPerTower = 300;
         public int MaxTowersPerHeart = 2;
         public int TowerMinHeight = 14;
         public int TowerMaxHeight = 26;
         /// <summary>Seconds between new layers of a growing tower.</summary>
-        public float TowerGrowSeconds = 20f;
+        public float TowerGrowSeconds = 45f;
         /// <summary>Each finished, living tower widens its heart's territory by this much.</summary>
         public int TowerRadiusBonus = 16;
         /// <summary>Hard cap on territory radius including tower bonus.</summary>
@@ -184,7 +191,7 @@ namespace Murmur
         /// <summary>Blocks per second a cloud moves toward its prey, on top of the wind.</summary>
         public float CloudSeekSpeed = 1.2f;
         public int MaxClouds = 12;
-        public float CloudLifetimeSeconds = 240f;
+        public float CloudLifetimeSeconds = 120f;
         public float CloudRadius = 4f;
         /// <summary>Drift speed in blocks per second per unit of wind.</summary>
         public float CloudWindSpeed = 2.5f;
@@ -194,15 +201,15 @@ namespace Murmur
         /// <summary>Chance per 5 s that a cloud outside every territory plants a new heart (caps and spacing apply).</summary>
         public float CloudHeartSeedChance = 0.005f;
         /// <summary>Rain above this precipitation washes clouds out. 0 disables.</summary>
-        public float CloudRainWashout = 0.3f;
+        public float CloudRainWashout = 0.5f;
 
         // ---------- Carriers (v0.2) ----------
         /// <summary>Entities at or above this infection carry spores.</summary>
-        public float CarrierThreshold = 0.3f;
+        public float CarrierThreshold = 0.5f;
         /// <summary>Infection per second given to others within 2.5 blocks of a carrier.</summary>
         public float CarrierContagionPerSecond = 0.004f;
         /// <summary>Chance per 2 s a carrier rots the ground under it (only inside a colony's territory).</summary>
-        public float CarrierShedChance = 0.08f;
+        public float CarrierShedChance = 0.01f;
         /// <summary>Chance per 2 s a carrier outside every territory plants a new heart (caps and spacing apply).</summary>
         public float CarrierHeartSeedChance = 0.002f;
     }

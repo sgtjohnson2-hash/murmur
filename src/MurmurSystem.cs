@@ -780,6 +780,13 @@ namespace Murmur
             float after = Math.Min(1f, before + amount);
             e.WatchedAttributes.SetFloat(InfectionAttr, after);
             infected.Add(e.EntityId);
+            // fully taken: turn right away (the 2 s tick can otherwise catch it a hair under 1.0 after decay, forever)
+            if (after >= TurnThreshold && Config.CreaturesTurn && !(e is EntityPlayer) && e.Alive)
+            {
+                infected.Remove(e.EntityId);
+                Turn(e);
+                return;
+            }
             if (e is EntityPlayer ep && ep.Player is IServerPlayer sp)
             {
                 if (before < 0.25f && after >= 0.25f) sp.SendMessage(GlobalConstants.GeneralChatGroup, Lang.Get("murmur:infect-1"), EnumChatType.Notification);
@@ -816,7 +823,7 @@ namespace Murmur
                     if (v >= Config.PlayerSicknessThreshold)
                         e.ReceiveDamage(new DamageSource { Source = EnumDamageSource.Internal, Type = EnumDamageType.Poison }, Config.PlayerSicknessDamage);
                 }
-                else if (v >= 1f && Config.CreaturesTurn)
+                else if (v >= TurnThreshold && Config.CreaturesTurn)
                 {
                     infected.Remove(id);
                     Turn(e);
@@ -859,8 +866,12 @@ namespace Murmur
             return false;
         }
 
+        const float TurnThreshold = 0.99f;
+
         void Turn(Entity e)
         {
+            if (!e.Alive) return;
+            sapi.Logger.Notification($"[murmur] {e.Code} ({e.EntityId}) fully taken at {e.ServerPos.XYZ.AsBlockPos}, rises as a Murmur creature");
             var at = e.ServerPos.XYZ;
             bool big = e.Properties.Weight >= Config.ThrallMinWeight || e.Properties.Weight <= 0;
             var near = NearestHeart(at, out _);
