@@ -20,10 +20,25 @@ namespace Murmur
         public float Hp;
         public int Biomass;
         public List<int[]> Pods = new();
+        public List<TowerData> Towers = new();
         [JsonIgnore] public long BurningUntilMs;
+        [JsonIgnore] public long NextCloudMs;
+        [JsonIgnore] public float SpreadCarry;
+        [JsonIgnore] public List<BlockPos> Frontier = new();
         [JsonIgnore] public long NextSpawnMs;
         [JsonIgnore] public BlockPos Pos => new BlockPos(X, Y, Z);
         [JsonIgnore] public string Key => X + "," + Y + "," + Z;
+    }
+
+    /// <summary>A spore tower. X,Y,Z is the lowest layer's centre (one above the rot).</summary>
+    public class TowerData
+    {
+        public int X, Y, Z;
+        public int Height;
+        public int Target;
+        [JsonIgnore] public long NextGrowMs;
+        [JsonIgnore] public bool Complete => Height >= Target;
+        [JsonIgnore] public BlockPos Top => new BlockPos(X, Y + Target - 1, Z);
     }
 
     class SaveState
@@ -36,7 +51,7 @@ namespace Murmur
     /// The Murmur. Server side: hearts, spread, infection, burning, spawning, outbreaks.
     /// Other mods (the Holy Order) can use the public "threat API" section at the bottom.
     /// </summary>
-    public class MurmurSystem : ModSystem
+    public partial class MurmurSystem : ModSystem
     {
         public static MurmurSystem Instance { get; private set; }
         public const string Domain = "murmur";
@@ -54,7 +69,9 @@ namespace Murmur
         readonly Dictionary<int, int> rotToRestore = new();  // rot block -> scorched vanilla block
         readonly HashSet<int> murmurBlockIds = new();
         readonly Dictionary<int, bool> ignitionCache = new();
-        int tendrilsId, podId, heartId, fireId;
+        readonly Dictionary<int, int> witherTo = new();      // any murmur block -> what it withers into (default air)
+        int tendrilsId, podId, heartId, fireId, spireId, capId, rotLeavesId;
+        int opsLeft; // block-change budget, refilled every second
 
         // burning
         readonly PriorityQueue<(BlockPos pos, int wave), long> burnQueue = new();
@@ -76,6 +93,7 @@ namespace Murmur
             api.RegisterBlockClass("Murmur.BlockRot", typeof(BlockRot));
             api.RegisterBlockClass("Murmur.BlockRotHeart", typeof(BlockRotHeart));
             api.RegisterEntity("Murmur.EntityMurmur", typeof(EntityMurmur));
+            api.RegisterEntity("Murmur.EntitySporeCloud", typeof(EntitySporeCloud));
         }
 
         // =====================================================================
@@ -94,6 +112,7 @@ namespace Murmur
                 api.Logger.Error("[murmur] murmur.json is broken, using defaults: " + e.Message);
                 Config = new MurmurConfig();
             }
+            Config.Migrate();
             api.StoreModConfig(Config, "murmur.json");
 
             api.Event.SaveGameLoaded += OnLoad;
@@ -101,13 +120,18 @@ namespace Murmur
             api.Event.OnEntityDeath += OnEntityDeath;
             api.Event.PlayerRespawn += p => p.Entity?.WatchedAttributes.RemoveAttribute(InfectionAttr);
 
-            api.Event.RegisterGameTickListener(SpreadTick, Math.Max(1000, (int)(Config.SpreadIntervalSeconds * 1000)));
+            api.Event.RegisterGameTickListener(SpreadTick, 1000);
             api.Event.RegisterGameTickListener(HeartTick, 1000);
             api.Event.RegisterGameTickListener(InfectionTick, 2000);
             api.Event.RegisterGameTickListener(BurnTick, 200);
             api.Event.RegisterGameTickListener(OutbreakTick, 60000);
 
             Commands.Register(api, this);
+        }
+
+        public override void StartClientSide(Vintagestory.API.Client.ICoreClientAPI api)
+        {
+            ClientFx.Start(api);
         }
 
         public override void AssetsFinalize(ICoreAPI api)
@@ -118,6 +142,10 @@ namespace Murmur
             podId = world.GetBlock(new AssetLocation(Domain, "rotpod"))?.Id ?? 0;
             heartId = world.GetBlock(new AssetLocation(Domain, "rotheart"))?.Id ?? 0;
             fireId = world.GetBlock(new AssetLocation("game", "fire"))?.Id ?? 0;
+            spireId = world.GetBlock(new AssetLocation(Domain, "rotspire"))?.Id ?? 0;
+            capId = world.GetBlock(new AssetLocation(Domain, "rotspirecap"))?.Id ?? 0;
+            rotLeavesId = world.GetBlock(new AssetLocation(Domain, "rotleaves"))?.Id ?? 0;
+            MapTrees(world);
 
             var patterns = Config.InfectableBlocks.Select(s => new AssetLocation(s)).ToArray();
             foreach (var block in world.Blocks)
@@ -134,7 +162,7 @@ namespace Murmur
             {
                 var rot = world.GetBlock(new AssetLocation(Domain, "rot-" + fert));
                 var back = world.GetBlock(new AssetLocation("game", "soil-" + (fert == "forest" ? "low" : fert) + "-none"));
-                if (rot != null && back != null) rotToRestore[rot.Id] = back.Id;
+                if (rot != null && back != null) { rotToRestore[rot.Id] = back.Id; witherTo[rot.Id] = back.Id; }
             }
             if (Config.HeartBreakableByTools && heartId != 0)
             {
@@ -195,7 +223,32 @@ namespace Murmur
             return claims != null && claims.Length > 0;
         }
 
-        int Radius(HeartData h) => Math.Min(Config.MaxRadius, Config.BaseRadius + h.Biomass / Math.Max(1, Config.BiomassPerRadius));
+        int Radius(HeartData h)
+        {
+            int r = Math.Min(Config.MaxRadius, Config.BaseRadius + h.Biomass / Math.Max(1, Config.BiomassPerRadius));
+            int live = 0;
+            foreach (var t in h.Towers) if (t.Complete) live++;
+            return Math.Min(Math.Max(Config.MaxRadius, Config.MaxTerritoryRadius), r + live * Config.TowerRadiusBonus);
+        }
+
+        bool TryUseOp()
+        {
+            if (opsLeft <= 0) return false;
+            opsLeft--;
+            return true;
+        }
+
+        /// <summary>The heart whose territory covers pos, or null.</summary>
+        public HeartData TerritoryOwner(BlockPos pos)
+        {
+            foreach (var h in hearts.Values)
+            {
+                int r = Radius(h);
+                long dx = pos.X - h.X, dz = pos.Z - h.Z;
+                if (dx * dx + dz * dz <= (long)r * r && Math.Abs(pos.Y - h.Y) <= 48) return h;
+            }
+            return null;
+        }
 
         /// <summary>Turn a vanilla surface block into rot. Returns false if it could not.</summary>
         bool Infect(BlockPos pos)
@@ -215,6 +268,7 @@ namespace Murmur
                 BA.SetBlock(tendrilsId, up);
             }
             BA.MarkBlockDirty(pos);
+            if (Config.TreesTurn) CheckTreesNear(pos);
             return true;
         }
 
@@ -324,21 +378,66 @@ namespace Murmur
         // =====================================================================
         void SpreadTick(float dt)
         {
+            opsLeft = Config.BlockOpsPerSecond;
+            ProcessTrees();      // trees already started finish first
+            if (Config.TowersEnabled) GrowTowers();
             if (!Config.SpreadEnabled) return;
-            foreach (var h in hearts.Values.ToList())
+            var list = hearts.Values.ToList();
+            // rotate the start so a low budget is shared fairly between hearts
+            int start = list.Count == 0 ? 0 : rand.Next(list.Count);
+            float perSecond = Config.SpreadAttemptsPerRound * Config.SpreadMultiplier / Math.Max(1f, Config.SpreadIntervalSeconds);
+            for (int k = 0; k < list.Count; k++)
             {
+                var h = list[(start + k) % list.Count];
                 if (!Loaded(h.Pos)) continue;
                 if (BA.GetBlock(h.Pos).Id != heartId) { hearts.Remove(h.Key); continue; }
                 if (Now < h.BurningUntilMs) continue; // a burning heart does not grow
-                float attempts = Config.SpreadAttemptsPerRound * Config.SpreadMultiplier;
-                int n = (int)attempts + (rand.NextDouble() < attempts - (int)attempts ? 1 : 0);
-                for (int i = 0; i < n; i++)
+                if (Config.SimulateOnlyWithPlayerWithin > 0 && !PlayerWithin(h.Pos.ToVec3d(), Config.SimulateOnlyWithPlayerWithin)) continue;
+                h.SpreadCarry += perSecond;
+                int n = (int)h.SpreadCarry;
+                h.SpreadCarry -= n;
+                for (int i = 0; i < n && opsLeft > 0; i++)
                 {
-                    var f = Walk(h, false);
-                    if (f != null && Infect(f)) h.Biomass++;
+                    var f = FrontierStep(h) ?? Walk(h, false);
+                    if (f != null && TryUseOp() && Infect(f))
+                    {
+                        h.Biomass++;
+                        if (h.Frontier.Count < 64) h.Frontier.Add(f); else h.Frontier[rand.Next(64)] = f;
+                    }
                 }
                 TryGrowPod(h);
+                if (Config.TowersEnabled) TryStartTower(h);
             }
+        }
+
+        /// <summary>Cheap spread: try the neighbours of a recently infected block before doing a long walk.</summary>
+        BlockPos FrontierStep(HeartData h)
+        {
+            int r = Radius(h);
+            for (int tries = 0; tries < 3 && h.Frontier.Count > 0; tries++)
+            {
+                int idx = rand.Next(h.Frontier.Count);
+                var f = h.Frontier[idx];
+                if (!IsRotGround(BA.GetBlock(f).Id)) { h.Frontier.RemoveAt(idx); continue; }
+                int o = rand.Next(4);
+                for (int d = 0; d < 4; d++)
+                {
+                    var next = Step(f, Horizontals[(o + d) % 4], out bool isRot);
+                    if (next == null || isRot) continue;
+                    long dx = next.X - h.X, dz = next.Z - h.Z;
+                    if (dx * dx + dz * dz > (long)r * r) continue;
+                    return next;
+                }
+                h.Frontier.RemoveAt(idx); // no open edge here any more
+            }
+            return null;
+        }
+
+        bool PlayerWithin(Vec3d pos, double range)
+        {
+            foreach (var p in sapi.World.AllOnlinePlayers)
+                if (p.Entity != null && p.Entity.ServerPos.Dimension == 0 && p.Entity.ServerPos.DistanceTo(pos) < range) return true;
+            return false;
         }
 
         void TryGrowPod(HeartData h)
@@ -383,6 +482,8 @@ namespace Murmur
                     h.Hp = Math.Min(Config.HeartMaxHealth, h.Hp + Config.HeartRegenPerMinute * dt / 60f);
                 }
 
+                if (Config.SporeCloudsEnabled) TryReleaseClouds(h, now);
+
                 if (now >= h.NextSpawnMs)
                 {
                     h.NextSpawnMs = now + (long)(Config.PodSpawnIntervalSeconds * 1000);
@@ -413,7 +514,7 @@ namespace Murmur
                 int r = Radius(h) + 2;
                 for (int cx = (h.X - r) / cs; cx <= (h.X + r) / cs; cx++)
                     for (int cz = (h.Z - r) / cs; cz <= (h.Z + r) / cs; cz++)
-                        for (int cy = Math.Max(0, (h.Y - 16) / cs); cy <= (h.Y + 16) / cs; cy++)
+                        for (int cy = Math.Max(0, (h.Y - 16) / cs); cy <= (h.Y + 32) / cs; cy++)
                         {
                             long key = ((long)cx << 40) ^ ((long)cy << 20) ^ cz;
                             if (!seen.Add(key)) continue;
@@ -443,7 +544,7 @@ namespace Murmur
             int total = 0, mine = 0;
             foreach (var e in sapi.World.LoadedEntities.Values)
             {
-                if (e.Code?.Domain != Domain || !e.Alive) continue;
+                if (!(e is EntityMurmur) || !e.Alive) continue;
                 total++;
                 if (e.WatchedAttributes.GetString(EntityMurmur.HeartKeyAttr) == h.Key) mine++;
             }
@@ -516,8 +617,8 @@ namespace Murmur
         public void Wither(BlockPos pos)
         {
             int id = BA.GetBlock(pos).Id;
-            if (rotToRestore.TryGetValue(id, out int back)) BA.SetBlock(back, pos);
-            else if (id == tendrilsId || id == podId) BA.SetBlock(0, pos);
+            if (id == heartId || !murmurBlockIds.Contains(id)) return;
+            BA.SetBlock(witherTo.TryGetValue(id, out int back) ? back : 0, pos);
         }
 
         // =====================================================================
@@ -707,6 +808,7 @@ namespace Murmur
                 if (!StandsOnRot(e)) v -= Config.InfectionDecayPerSecond * dt;
                 if (v <= 0) { e.WatchedAttributes.RemoveAttribute(InfectionAttr); infected.Remove(id); continue; }
                 e.WatchedAttributes.SetFloat(InfectionAttr, v);
+                if (v >= Config.CarrierThreshold) CarrierTick(e, dt);
 
                 if (e is EntityPlayer)
                 {
@@ -719,6 +821,41 @@ namespace Murmur
                     Turn(e);
                 }
             }
+        }
+
+        /// <summary>A carrier passes spores on: to people next to it, and to the ground it walks on.</summary>
+        void CarrierTick(Entity e, float dt)
+        {
+            if (Config.CarrierContagionPerSecond > 0)
+            {
+                foreach (var o in sapi.World.GetEntitiesAround(e.ServerPos.XYZ, 2.5f, 2f, x => x.Alive && x.EntityId != e.EntityId && x.Code?.Domain != Domain))
+                    AddInfection(o, Config.CarrierContagionPerSecond * dt);
+            }
+            if (rand.NextDouble() < Config.CarrierShedChance)
+            {
+                var p = e.ServerPos;
+                var ground = new BlockPos((int)Math.Floor(p.X), (int)Math.Floor(p.Y - 0.1), (int)Math.Floor(p.Z), p.Dimension);
+                SporesLand(ground, Config.CarrierHeartSeedChance);
+            }
+        }
+
+        /// <summary>
+        /// Spores (from a cloud or a carrier) land on ground. Inside a colony's territory they rot it.
+        /// Outside every territory they can, rarely, start a new heart (all caps and spacing still apply).
+        /// </summary>
+        public bool SporesLand(BlockPos ground, double heartSeedChance)
+        {
+            if (!Loaded(ground)) return false;
+            var owner = TerritoryOwner(ground);
+            if (owner != null)
+            {
+                if (!infectToRot.ContainsKey(BA.GetBlock(ground).Id)) return false;
+                if (!TryUseOp() || !Infect(ground)) return false;
+                owner.Biomass++;
+                return true;
+            }
+            if (rand.NextDouble() < heartSeedChance && TryUseOp()) return TryCreateHeart(ground, false, out _);
+            return false;
         }
 
         void Turn(Entity e)
@@ -745,10 +882,13 @@ namespace Murmur
         // =====================================================================
         //  Creatures
         // =====================================================================
-        public Entity SpawnCreature(string code, Vec3d pos, string heartKey)
+        public Entity SpawnCreature(string code, Vec3d pos, string heartKey, bool ignoreCreatureCap = false)
         {
-            int total = sapi.World.LoadedEntities.Values.Count(x => x.Alive && x.Code?.Domain == Domain);
-            if (total >= Config.MaxCreaturesTotal) return null;
+            if (!ignoreCreatureCap)
+            {
+                int total = sapi.World.LoadedEntities.Values.Count(x => x.Alive && x is EntityMurmur);
+                if (total >= Config.MaxCreaturesTotal) return null;
+            }
             var type = sapi.World.GetEntityType(new AssetLocation(Domain, code));
             if (type == null) { sapi.Logger.Warning("[murmur] missing entity type " + code); return null; }
             var ent = sapi.World.ClassRegistry.CreateEntity(type);
@@ -779,7 +919,10 @@ namespace Murmur
         public bool IsMurmurBlock(BlockPos pos) => sapi != null && murmurBlockIds.Contains(BA.GetBlock(pos).Id);
 
         /// <summary>True for Murmur creatures (thralls, crawlers).</summary>
-        public static bool IsMurmurEntity(Entity e) => e?.Code?.Domain == Domain;
+        public static bool IsMurmurEntity(Entity e) => e is EntityMurmur;
+
+        /// <summary>Drifting spore cloud (not a creature; cannot be fought, only burnt or washed out by rain).</summary>
+        public static bool IsSporeCloud(Entity e) => e is EntitySporeCloud;
 
         /// <summary>0..1 infection of any entity (players, animals, NPCs).</summary>
         public static float InfectionOf(Entity e) => e?.WatchedAttributes?.GetFloat(InfectionAttr) ?? 0f;

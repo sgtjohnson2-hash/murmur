@@ -23,7 +23,7 @@ namespace Murmur
                         var sb = new StringBuilder();
                         var spawn = api.World.DefaultSpawnPosition.AsBlockPos;
                         foreach (var h in sys.Hearts)
-                            sb.AppendLine($"Heart at {h.X - spawn.X}, {h.Y}, {h.Z - spawn.Z} (relative to spawn) hp {h.Hp:0}/{sys.Config.HeartMaxHealth:0}, biomass {h.Biomass}, radius {sys.CurrentRadius(h)}, pods {h.Pods.Count}");
+                            sb.AppendLine($"Heart at {h.X - spawn.X}, {h.Y}, {h.Z - spawn.Z} (relative to spawn) hp {h.Hp:0}/{sys.Config.HeartMaxHealth:0}, biomass {h.Biomass}, radius {sys.CurrentRadius(h)}, pods {h.Pods.Count}, towers {h.Towers.Count(t => t.Complete)}/{h.Towers.Count}");
                         return TextCommandResult.Success(sb.ToString());
                     })
                 .EndSubCommand()
@@ -54,6 +54,25 @@ namespace Murmur
                         return TextCommandResult.Success($"Burnt the heart {d:0} blocks away.");
                     })
                 .EndSubCommand()
+                .BeginSubCommand("tower")
+                    .WithDescription("Finish a spore tower at the nearest heart right now (testing)")
+                    .HandleWith(args =>
+                    {
+                        var h = sys.NearestHeart(args.Caller.Entity.ServerPos.XYZ, out _);
+                        if (h == null) return TextCommandResult.Error("No hearts.");
+                        return TextCommandResult.Success(sys.DebugForceTower(h));
+                    })
+                .EndSubCommand()
+                .BeginSubCommand("cloud")
+                    .WithDescription("Release a spore cloud above you (testing)")
+                    .HandleWith(args =>
+                    {
+                        var at = args.Caller.Entity.ServerPos.XYZ.Add(0, 3, 0);
+                        return sys.SpawnCreature("sporecloud", at, null, ignoreCreatureCap: true) != null
+                            ? TextCommandResult.Success("A cloud of spores drifts loose.")
+                            : TextCommandResult.Error("Could not spawn the cloud.");
+                    })
+                .EndSubCommand()
                 .BeginSubCommand("purge")
                     .WithDescription("Kill every heart (rot left behind withers over time)")
                     .HandleWith(args => TextCommandResult.Success($"Killed {sys.PurgeAll()} hearts."))
@@ -64,7 +83,7 @@ namespace Murmur
                     {
                         int creatures = api.World.LoadedEntities.Values.Count(e => e.Alive && MurmurSystem.IsMurmurEntity(e));
                         float mine = MurmurSystem.InfectionOf(args.Caller.Entity);
-                        return TextCommandResult.Success($"Hearts {sys.Hearts.Count}/{sys.Config.MaxHearts}, creatures loaded {creatures}/{sys.Config.MaxCreaturesTotal}, infected tracked {sys.InfectedCount}, burn queue {sys.BurnQueueSize}, your infection {mine:P0}");
+                        return TextCommandResult.Success($"Hearts {sys.Hearts.Count}/{sys.Config.MaxHearts}, towers {sys.TowerCount}, spore clouds {sys.CloudCount}/{sys.Config.MaxClouds}, creatures loaded {creatures}/{sys.Config.MaxCreaturesTotal}, infected tracked {sys.InfectedCount}, tree queue {sys.TreeQueueSize}, burn queue {sys.BurnQueueSize}, your infection {mine:P0}");
                     })
                 .EndSubCommand();
         }

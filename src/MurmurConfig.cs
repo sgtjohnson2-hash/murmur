@@ -9,6 +9,20 @@ namespace Murmur
     /// </summary>
     public class MurmurConfig
     {
+        /// <summary>Bumped when defaults change; older files get the new defaults for the changed numbers once.</summary>
+        public int ConfigVersion = 0;
+
+        public void Migrate()
+        {
+            if (ConfigVersion < 2)
+            {
+                // v0.2 "landscape" defaults
+                SpreadIntervalSeconds = 10f; SpreadAttemptsPerRound = 6; BaseRadius = 10; MaxRadius = 48;
+                BiomassPerRadius = 40; GrowthChance = 0.5f; MaxHearts = 8;
+            }
+            ConfigVersion = 2;
+        }
+
         // ---------- Master switches ----------
         /// <summary>Turns all spreading off (hearts sit still). Burning and fighting still work.</summary>
         public bool SpreadEnabled = true;
@@ -19,19 +33,19 @@ namespace Murmur
 
         // ---------- Spread ----------
         /// <summary>Seconds (real time) between spread rounds for every loaded heart.</summary>
-        public float SpreadIntervalSeconds = 20f;
+        public float SpreadIntervalSeconds = 10f;
         /// <summary>Blocks each heart tries to infect per round. Multiply everything with SpreadMultiplier.</summary>
-        public int SpreadAttemptsPerRound = 3;
+        public int SpreadAttemptsPerRound = 6;
         /// <summary>Global speed knob: 0.5 = half as fast, 2 = twice as fast.</summary>
         public float SpreadMultiplier = 1f;
         /// <summary>Radius of a newborn heart's territory.</summary>
-        public int BaseRadius = 8;
+        public int BaseRadius = 10;
         /// <summary>Hard cap on a heart's territory radius. Nothing spreads past this from a heart.</summary>
-        public int MaxRadius = 32;
+        public int MaxRadius = 48;
         /// <summary>Infected blocks needed to grow the radius by one block.</summary>
-        public int BiomassPerRadius = 60;
+        public int BiomassPerRadius = 40;
         /// <summary>Chance a newly infected surface block also sprouts tendrils on top.</summary>
-        public float GrowthChance = 0.35f;
+        public float GrowthChance = 0.5f;
         /// <summary>If false (default), the Murmur never spreads into land claims.</summary>
         public bool SpreadIntoClaims = false;
         /// <summary>Block codes the Murmur can rot. Wildcards allowed. Anything else is left alone,
@@ -40,7 +54,7 @@ namespace Murmur
 
         // ---------- Hearts ----------
         /// <summary>Hard cap on living hearts in the world. Natural outbreaks and seeding stop at this number.</summary>
-        public int MaxHearts = 5;
+        public int MaxHearts = 8;
         /// <summary>No new heart closer than this to an existing one.</summary>
         public int MinHeartSpacing = 96;
         public float HeartMaxHealth = 60f;
@@ -119,5 +133,63 @@ namespace Murmur
         public bool BurnIgnoresFireSpreadSetting = true;
         /// <summary>A creature killed by something other than fire may burst into a crawler.</summary>
         public float NonFireDeathCrawlerChance = 0.35f;
+
+        // ---------- Server cost (v0.2) ----------
+        /// <summary>Hard cap on Murmur block changes per second across the whole world (spread, trees, towers,
+        /// spores). The burn wave from fire is separate. Lower this on a weak CPU.</summary>
+        public int BlockOpsPerSecond = 40;
+        /// <summary>Only hearts in loaded chunks do anything. Additionally, skip hearts with no player within this
+        /// many blocks (0 = simulate every loaded heart).</summary>
+        public int SimulateOnlyWithPlayerWithin = 0;
+
+        // ---------- Trees (v0.2) ----------
+        public bool TreesTurn = true;
+        /// <summary>Grown (not player-placed) logs and leaves the rot can take.</summary>
+        public List<string> TreeLogBlocks = new() { "game:log-grown-*", "game:log-resin-*", "game:log-resinharvested-*", "game:logsection-grown-*" };
+        public List<string> TreeLeafBlocks = new() { "game:leaves-grown*", "game:leavesbranchy-grown*", "game:leavesnarrow-grown*" };
+        /// <summary>Most blocks one infected tree spreads through (canopies touching other trees carry it on).</summary>
+        public int MaxBlocksPerTree = 400;
+
+        // ---------- Spore towers (v0.2) ----------
+        public bool TowersEnabled = true;
+        /// <summary>Biomass needed per tower.</summary>
+        public int BiomassPerTower = 150;
+        public int MaxTowersPerHeart = 2;
+        public int TowerMinHeight = 14;
+        public int TowerMaxHeight = 26;
+        /// <summary>Seconds between new layers of a growing tower.</summary>
+        public float TowerGrowSeconds = 20f;
+        /// <summary>Each finished, living tower widens its heart's territory by this much.</summary>
+        public int TowerRadiusBonus = 16;
+        /// <summary>Hard cap on territory radius including tower bonus.</summary>
+        public int MaxTerritoryRadius = 96;
+
+        // ---------- Spore clouds (v0.2) ----------
+        public bool SporeCloudsEnabled = true;
+        public float CloudIntervalSeconds = 90f;
+        /// <summary>Clouds are only released when a player is within this many blocks of the tower.</summary>
+        public int CloudOnlyWithPlayerWithin = 160;
+        public int MaxClouds = 12;
+        public float CloudLifetimeSeconds = 240f;
+        public float CloudRadius = 4f;
+        /// <summary>Drift speed in blocks per second per unit of wind.</summary>
+        public float CloudWindSpeed = 2.5f;
+        public float InfectionPerSecondInCloud = 0.03f;
+        /// <summary>Chance per 5 s that a cloud inside a colony's territory rots the ground under it.</summary>
+        public float CloudGroundSeedChance = 0.5f;
+        /// <summary>Chance per 5 s that a cloud outside every territory plants a new heart (caps and spacing apply).</summary>
+        public float CloudHeartSeedChance = 0.005f;
+        /// <summary>Rain above this precipitation washes clouds out. 0 disables.</summary>
+        public float CloudRainWashout = 0.3f;
+
+        // ---------- Carriers (v0.2) ----------
+        /// <summary>Entities at or above this infection carry spores.</summary>
+        public float CarrierThreshold = 0.3f;
+        /// <summary>Infection per second given to others within 2.5 blocks of a carrier.</summary>
+        public float CarrierContagionPerSecond = 0.004f;
+        /// <summary>Chance per 2 s a carrier rots the ground under it (only inside a colony's territory).</summary>
+        public float CarrierShedChance = 0.08f;
+        /// <summary>Chance per 2 s a carrier outside every territory plants a new heart (caps and spacing apply).</summary>
+        public float CarrierHeartSeedChance = 0.002f;
     }
 }

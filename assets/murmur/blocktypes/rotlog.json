@@ -1,0 +1,23 @@
+{
+	code: "rotlog",
+	class: "Murmur.BlockRot",
+	variantgroups: [
+		{ code: "rotation", states: ["ud", "ns", "we"] }
+	],
+	creativeinventory: { "general": ["*-ud"], "murmur": ["*-ud"] },
+	attributes: { murmurThreat: true, murmurTree: true, mapColorCode: "devastation" },
+	blockmaterial: "Wood",
+	drawtype: "Cube",
+	renderpass: "Opaque",
+	texturesByType: {
+		"*-ud": { all: { base: "murmur:block/rotbark" }, up: { base: "murmur:block/rotbark-top" }, down: { base: "murmur:block/rotbark-top" } },
+		"*-ns": { all: { base: "murmur:block/rotbark", rotation: 90 }, north: { base: "murmur:block/rotbark-top" }, south: { base: "murmur:block/rotbark-top" } },
+		"*-we": { all: { base: "murmur:block/rotbark", rotation: 90 }, east: { base: "murmur:block/rotbark-top" }, west: { base: "murmur:block/rotbark-top" } }
+	},
+	requiredMiningTier: 1,
+	resistance: 3,
+	replaceable: 400,
+	combustibleProps: { burnTemperature: 300, burnDuration: 6 },
+	drops: [],
+	sounds: { place: "game:block/planks", break: "game:block/planks", hit: "game:block/planks", walk: "game:walk/wood" }
+}

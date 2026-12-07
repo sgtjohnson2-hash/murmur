@@ -1,0 +1,17 @@
+{
+	code: "rotspirecap",
+	class: "Murmur.BlockRot",
+	creativeinventory: { "general": ["*"], "murmur": ["*"] },
+	attributes: { murmurThreat: true, murmurTower: true, murmurTowerCap: true, mapColorCode: "devastation" },
+	blockmaterial: "Other",
+	drawtype: "Cube",
+	renderpass: "Opaque",
+	textures: { all: { base: "murmur:block/rotspirecap" } },
+	lightHsv: [6, 7, 12],
+	requiredMiningTier: 2,
+	resistance: 4,
+	replaceable: 200,
+	combustibleProps: { burnTemperature: 250, burnDuration: 6 },
+	drops: [],
+	sounds: { place: "game:block/plant", break: "game:block/plant", hit: "game:block/plant", walk: "game:walk/grass" }
+}

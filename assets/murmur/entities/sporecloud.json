@@ -1,0 +1,14 @@
+{
+	code: "sporecloud",
+	class: "Murmur.EntitySporeCloud",
+	hitboxSize: { x: 0.25, y: 0.25 },
+	attributes: { murmurThreat: true, murmurKind: "sporecloud" },
+	drops: [],
+	client: {
+		renderer: "Dummy",
+		behaviors: [ { code: "interpolateposition" } ]
+	},
+	server: {
+		behaviors: []
+	}
+}

@@ -1,0 +1,151 @@
+using System;
+using Vintagestory.API.Client;
+using Vintagestory.API.Common;
+using Vintagestory.API.Common.Entities;
+using Vintagestory.API.MathTools;
+using Vintagestory.GameContent;
+
+namespace Murmur
+{
+    /// <summary>
+    /// A drifting cloud of Murmur spores, released by spore towers. Invisible entity; the client draws it as
+    /// particles. It floats a few blocks over the ground, goes where the wind goes, infects whatever it
+    /// passes over, and rots the ground below while inside a colony's territory. Outside every territory it
+    /// can rarely plant a new heart. Fire under it or heavy rain kills it.
+    /// </summary>
+    public class EntitySporeCloud : Entity
+    {
+        const string AgeAttr = "murmur:age";
+        float secTimer, groundTimer, fireTimer;
+        Vec3d wander = new Vec3d();
+        WeatherSystemBase weather;
+
+        public override bool IsInteractable => false;
+        public override bool ApplyGravity => false;
+
+        public override void Initialize(EntityProperties properties, ICoreAPI api, long InChunkIndex3d)
+        {
+            base.Initialize(properties, api, InChunkIndex3d);
+            weather = api.ModLoader.GetModSystem<WeatherSystemBase>();
+        }
+
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (World.Side == EnumAppSide.Client) { ClientFx.CloudParticles(this, dt); return; }
+            if (!Alive) return;
+            var sys = MurmurSystem.Instance;
+            if (sys == null) return;
+            var cfg = sys.Config;
+
+            float age = WatchedAttributes.GetFloat(AgeAttr) + dt;
+            WatchedAttributes.SetFloat(AgeAttr, age);
+            if (age > cfg.CloudLifetimeSeconds) { Dissolve(); return; }
+
+            // ---- drift with the wind, hover 3-5 blocks over the terrain ----
+            var ba = World.BlockAccessor;
+            var wind = ba.GetWindSpeedAt(ServerPos.XYZ) ?? new Vec3d();
+            if (World.Rand.NextDouble() < 0.02) wander.Set(World.Rand.NextDouble() - 0.5, 0, World.Rand.NextDouble() - 0.5);
+            double vx = (wind.X * cfg.CloudWindSpeed + wander.X * 0.6) * dt;
+            double vz = (wind.Z * cfg.CloudWindSpeed + wander.Z * 0.6) * dt;
+            var probe = new BlockPos((int)ServerPos.X, 0, (int)ServerPos.Z, ServerPos.Dimension);
+            if (ba.GetChunkAtBlockPos(new BlockPos(probe.X, (int)ServerPos.Y, probe.Z, probe.dimension)) == null) { Dissolve(); return; }
+            int ground = ba.GetTerrainMapheightAt(probe);
+            double wantY = ground + 4;
+            double vy = Math.Clamp(wantY - ServerPos.Y, -2, 2) * 0.5 * dt;
+            ServerPos.X += vx; ServerPos.Y += vy; ServerPos.Z += vz;
+            Pos.SetFrom(ServerPos);
+
+            secTimer += dt; groundTimer += dt; fireTimer += dt;
+
+            // ---- infect everything inside ----
+            if (secTimer >= 1f)
+            {
+                float r = cfg.CloudRadius;
+                foreach (var e in World.GetEntitiesAround(ServerPos.XYZ, r, r + 2, x => x.Alive && !(x is EntitySporeCloud)))
+                    sys.AddInfection(e, cfg.InfectionPerSecondInCloud * secTimer);
+                secTimer = 0;
+            }
+
+            // ---- spores settle ----
+            if (groundTimer >= 5f)
+            {
+                groundTimer = 0;
+                if (World.Rand.NextDouble() < cfg.CloudGroundSeedChance)
+                {
+                    int x = (int)(ServerPos.X + (World.Rand.NextDouble() * 2 - 1) * cfg.CloudRadius);
+                    int z = (int)(ServerPos.Z + (World.Rand.NextDouble() * 2 - 1) * cfg.CloudRadius);
+                    var gp = new BlockPos(x, 0, z, probe.dimension);
+                    gp.Y = ba.GetTerrainMapheightAt(gp);
+                    sys.SporesLand(gp, cfg.CloudHeartSeedChance);
+                }
+            }
+
+            // ---- fire below or rain kills it ----
+            if (fireTimer >= 2f)
+            {
+                fireTimer = 0;
+                if (cfg.CloudRainWashout > 0 && weather != null && ground <= ServerPos.Y &&
+                    ba.GetRainMapHeightAt(probe.X, probe.Z) <= ServerPos.Y &&
+                    weather.GetPrecipitation(ServerPos.XYZ) > cfg.CloudRainWashout) { Dissolve(); return; }
+                for (int i = 0; i < 6; i++)
+                {
+                    int x = (int)(ServerPos.X + (World.Rand.NextDouble() * 2 - 1) * cfg.CloudRadius);
+                    int z = (int)(ServerPos.Z + (World.Rand.NextDouble() * 2 - 1) * cfg.CloudRadius);
+                    var gp = new BlockPos(x, 0, z, probe.dimension);
+                    gp.Y = ba.GetTerrainMapheightAt(gp) + 1;
+                    if (sys.IsIgnitionSource(gp) || sys.IsIgnitionSource(gp.UpCopy())) { Dissolve(); return; }
+                }
+            }
+        }
+
+        void Dissolve()
+        {
+            Die(EnumDespawnReason.Expire);
+        }
+    }
+
+    /// <summary>Client-only particle effects: spore clouds and carriers shedding spores.</summary>
+    static class ClientFx
+    {
+        static ICoreClientAPI capi;
+        static SimpleParticleProperties cloud, shed;
+
+        public static void Start(ICoreClientAPI api)
+        {
+            capi = api;
+            cloud = new SimpleParticleProperties(4, 8, ColorUtil.ToRgba(110, 200, 170, 120), new Vec3d(), new Vec3d(),
+                new Vec3f(-0.15f, -0.05f, -0.15f), new Vec3f(0.15f, 0.1f, 0.15f), 3.5f, 0f, 0.6f, 1.4f, EnumParticleModel.Quad);
+            cloud.SizeEvolve = EvolvingNatFloat.create(EnumTransformFunction.LINEAR, 1.5f);
+            cloud.OpacityEvolve = EvolvingNatFloat.create(EnumTransformFunction.LINEAR, -80f);
+            cloud.WindAffected = true;
+            shed = new SimpleParticleProperties(1, 2, ColorUtil.ToRgba(160, 230, 170, 70), new Vec3d(), new Vec3d(),
+                new Vec3f(-0.05f, 0.02f, -0.05f), new Vec3f(0.05f, 0.12f, 0.05f), 1.6f, -0.01f, 0.15f, 0.35f, EnumParticleModel.Quad);
+            shed.VertexFlags = 64; // faint glow
+            api.Event.RegisterGameTickListener(CarrierParticles, 300);
+        }
+
+        public static void CloudParticles(Entity cloudEnt, float dt)
+        {
+            if (capi == null || cloud == null) return;
+            float r = 4f;
+            var p = cloudEnt.ServerPos;
+            cloud.MinPos.Set(p.X - r, p.Y - 1, p.Z - r);
+            cloud.AddPos.Set(r * 2, 2.5, r * 2);
+            capi.World.SpawnParticles(cloud);
+        }
+
+        static void CarrierParticles(float dt)
+        {
+            var me = capi?.World?.Player?.Entity;
+            if (me == null) return;
+            foreach (var e in capi.World.GetEntitiesAround(me.Pos.XYZ, 40, 20, x => x.Alive))
+            {
+                if (e.WatchedAttributes.GetFloat(MurmurSystem.InfectionAttr) < 0.3f) continue;
+                shed.MinPos.Set(e.Pos.X - e.SelectionBox.XSize / 2, e.Pos.Y + 0.2, e.Pos.Z - e.SelectionBox.ZSize / 2);
+                shed.AddPos.Set(e.SelectionBox.XSize, e.SelectionBox.YSize * 0.8, e.SelectionBox.ZSize);
+                capi.World.SpawnParticles(shed);
+            }
+        }
+    }
+}
