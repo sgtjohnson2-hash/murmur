@@ -212,5 +212,40 @@ namespace Murmur
         public float CarrierShedChance = 0.01f;
         /// <summary>Chance per 2 s a carrier outside every territory plants a new heart (caps and spacing apply).</summary>
         public float CarrierHeartSeedChance = 0.002f;
+
+        // ---------- Heart births (0.3) ----------
+        /// <summary>Real minutes between any two hearts born on their own (spores, crawlers, outbreaks, the mind). Admin seeding ignores it.</summary>
+        public float MinMinutesBetweenHeartBirths = 20f;
+
+        // ---------- The hive mind (0.3) ----------
+        public bool MindEnabled = true;
+        /// <summary>Seconds between the mind's strategic thinks (stretched automatically when the server is loaded).</summary>
+        public float MindThinkSeconds = 10f;
+        /// <summary>How far from its nearest heart the mind will send a raid.</summary>
+        public int RaidRange = 160;
+        /// <summary>People within 48 blocks of each other count as one settlement when there are at least this many (players always count).</summary>
+        public int MinSettlementSouls = 3;
+        public int MaxRaidParty = 12;
+        /// <summary>Hearts the mind plants on purpose stay at least this far from the settlement they are aimed at.</summary>
+        public int SeedStandoff = 48;
+        /// <summary>Towers hold their clouds until the wind blows toward a settlement (or they have waited two intervals).</summary>
+        public bool CloudsWaitForWind = true;
+        public float CloudWindAimDegrees = 35f;
+        /// <summary>Entity codes the mind treats as people (settlements, raids, voice). Globs on the full code.</summary>
+        public List<string> PeopleCodes = new() { "game:player", "holyorder:*", "game:trader-*", "game:villager-*", "*:ork-*", "*goblin*", "wyrmbond:*" };
+
+        // ---------- The voice (0.3) ----------
+        public bool VoiceEnabled = true;
+        /// <summary>Players hear the Murmur at this infection or more, inside a spore cloud, or within VoiceHeartRange of a heart.</summary>
+        public float VoiceMinInfection = 0.1f;
+        public float VoiceHeartRange = 24f;
+        /// <summary>Seconds between lines to one player: VoiceMaxSeconds when barely touched, VoiceMinSeconds when nearly taken.</summary>
+        public float VoiceMinSeconds = 45f;
+        public float VoiceMaxSeconds = 240f;
+        /// <summary>How long a "yes" lasts: carry the Murmur and its creatures do you no harm.</summary>
+        public float WillingMinutes = 20f;
+        /// <summary>How long a "yes" to sparing a settlement lasts, unless you burn it again.</summary>
+        public float TruceMinutes = 30f;
+        public string VoiceColor = "#b48ad6";
     }
 }

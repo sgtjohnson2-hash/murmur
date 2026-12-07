@@ -118,18 +118,31 @@ namespace Murmur
         void TryReleaseClouds(HeartData h, long now)
         {
             if (h.Towers.Count == 0 || now < h.NextCloudMs) return;
-            h.NextCloudMs = now + (long)(Config.CloudIntervalSeconds * 1000 * (0.75 + rand.NextDouble() * 0.5));
-            int clouds = sapi.World.LoadedEntities.Values.Count(e => e is EntitySporeCloud && e.Alive);
+            h.NextCloudMs = now + 5000; // look again in 5 s; each tower keeps its own timer
+            int clouds = -1;
+            long interval = (long)(Config.CloudIntervalSeconds * 1000);
             foreach (var t in h.Towers)
             {
-                if (!t.Complete || clouds >= Config.MaxClouds) continue;
+                if (!t.Complete) continue;
+                if (t.NextCloudMs == 0) t.NextCloudMs = now + (long)(interval * rand.NextDouble());
+                bool due = now >= t.NextCloudMs;
+                bool aimed = false, anyone = false;
+                if (Config.MindEnabled && Config.CloudsWaitForWind) aimed = WindAimsAtPeople(t, out anyone);
+                // the mind times its breath: early when the wind points at people, held back when it does not
+                bool release = !Config.MindEnabled || !Config.CloudsWaitForWind || !anyone
+                    ? due
+                    : (aimed && now >= t.NextCloudMs - interval / 2) || now >= t.NextCloudMs + interval;
+                if (!release) continue;
+                if (clouds < 0) clouds = sapi.World.LoadedEntities.Values.Count(e => e is EntitySporeCloud && e.Alive);
+                if (clouds >= Config.MaxClouds) return;
                 var top = t.Top;
                 if (!Loaded(top) || BA.GetBlock(top).Id != capId) continue;
                 if (Config.CloudOnlyWithPlayerWithin > 0 && !PlayerWithin(top.ToVec3d(), Config.CloudOnlyWithPlayerWithin)) continue;
+                t.NextCloudMs = now + (long)(interval * (0.75 + rand.NextDouble() * 0.5));
                 if (SpawnCreature("sporecloud", new Vec3d(top.X + 0.5, top.Y + 2, top.Z + 0.5), h.Key, ignoreCreatureCap: true) != null)
                 {
                     clouds++;
-                    sapi.Logger.Notification($"[murmur] spore cloud released at {top} ({clouds} in the air)");
+                    sapi.Logger.Notification($"[murmur] spore cloud released at {top} ({clouds} in the air){(aimed ? ", wind toward people" : "")}");
                 }
             }
         }

@@ -24,6 +24,8 @@ namespace Murmur
         [JsonIgnore] public long BurningUntilMs;
         [JsonIgnore] public long NextCloudMs;
         [JsonIgnore] public float SpreadCarry;
+        [JsonIgnore] public string LastBurner;
+        [JsonIgnore] public double BiasX, BiasZ;
         [JsonIgnore] public List<BlockPos> Frontier = new();
         [JsonIgnore] public long NextSpawnMs;
         [JsonIgnore] public BlockPos Pos => new BlockPos(X, Y, Z);
@@ -37,6 +39,7 @@ namespace Murmur
         public int Height;
         public int Target;
         [JsonIgnore] public long NextGrowMs;
+        [JsonIgnore] public long NextCloudMs;
         [JsonIgnore] public bool Complete => Height >= Target;
         [JsonIgnore] public BlockPos Top => new BlockPos(X, Y + Target - 1, Z);
     }
@@ -45,6 +48,7 @@ namespace Murmur
     {
         public List<HeartData> Hearts = new();
         public double NextOutbreakDays = -1;
+        public MindState Mind = new MindState();
     }
 
     /// <summary>
@@ -94,6 +98,7 @@ namespace Murmur
             api.RegisterBlockClass("Murmur.BlockRotHeart", typeof(BlockRotHeart));
             api.RegisterEntity("Murmur.EntityMurmur", typeof(EntityMurmur));
             api.RegisterEntity("Murmur.EntitySporeCloud", typeof(EntitySporeCloud));
+            AiTaskRegistry.Register<AiTaskMurmurMarch>("murmurmarch");
         }
 
         // =====================================================================
@@ -125,6 +130,8 @@ namespace Murmur
             api.Event.RegisterGameTickListener(InfectionTick, 2000);
             api.Event.RegisterGameTickListener(BurnTick, 200);
             api.Event.RegisterGameTickListener(OutbreakTick, 60000);
+            api.Event.RegisterGameTickListener(MindTick, 1000);
+            StartVoice(api);
 
             Commands.Register(api, this);
         }
@@ -184,6 +191,7 @@ namespace Murmur
                     hearts.Clear();
                     foreach (var h in st.Hearts) hearts[h.Key] = h;
                     nextOutbreakDays = st.NextOutbreakDays;
+                    mind = st.Mind ?? new MindState();
                 }
             }
             catch (Exception e) { sapi.Logger.Error("[murmur] could not load state: " + e.Message); }
@@ -192,7 +200,7 @@ namespace Murmur
 
         void OnSave()
         {
-            var st = new SaveState { Hearts = hearts.Values.ToList(), NextOutbreakDays = nextOutbreakDays };
+            var st = new SaveState { Hearts = hearts.Values.ToList(), NextOutbreakDays = nextOutbreakDays, Mind = mind };
             sapi.WorldManager.SaveGame.StoreData("murmur:state", Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(st)));
         }
 
@@ -326,11 +334,12 @@ namespace Murmur
         }
 
         /// <summary>Make a new colony with its heart on top of ground. Checks all caps.</summary>
-        public bool TryCreateHeart(BlockPos ground, bool ignoreCaps, out string why)
+        public bool TryCreateHeart(BlockPos ground, bool ignoreCaps, out string why, string cause = "spores")
         {
             why = null;
             if (!ignoreCaps)
             {
+                if (!BirthAllowed()) { why = "a heart was born too recently"; return false; }
                 if (hearts.Count >= Config.MaxHearts) { why = "heart cap reached"; return false; }
                 if (NearestHeart(ground.ToVec3d(), out double d) != null && d < Config.MinHeartSpacing) { why = "too close to another heart"; return false; }
             }
@@ -344,12 +353,14 @@ namespace Murmur
             RegisterHeart(hp);
             // a small starting patch
             for (int i = 0; i < 6; i++) { var f = Walk(hearts[hp.X + "," + hp.Y + "," + hp.Z], false); if (f != null) Infect(f); }
-            sapi.Logger.Notification($"[murmur] new heart at {hp}");
+            if (!ignoreCaps) lastBirthMs = Now;
+            sapi.Logger.Notification($"[murmur] new heart at {hp} ({(ignoreCaps ? "admin" : cause)})");
             return true;
         }
 
         public void KillHeart(HeartData h, string cause)
         {
+            if (hearts.ContainsKey(h.Key)) OnHeartLost(h);
             hearts.Remove(h.Key);
             var pos = h.Pos;
             if (Loaded(pos))
@@ -378,7 +389,14 @@ namespace Murmur
         // =====================================================================
         void SpreadTick(float dt)
         {
-            opsLeft = Config.BlockOpsPerSecond;
+            BeginWork();
+            try { SpreadTickInner(); }
+            finally { EndWork(); ReportLoad(); }
+        }
+
+        void SpreadTickInner()
+        {
+            opsLeft = (int)Math.Max(1, Config.BlockOpsPerSecond * Math.Max(0.2, LoadFactor));
             ProcessTrees();      // trees already started finish first
             if (Config.TowersEnabled) GrowTowers();
             if (!Config.SpreadEnabled) return;
@@ -398,7 +416,7 @@ namespace Murmur
                 h.SpreadCarry -= n;
                 for (int i = 0; i < n && opsLeft > 0; i++)
                 {
-                    var f = FrontierStep(h) ?? Walk(h, false);
+                    var f = PickSpreadTarget(h);
                     if (f != null && TryUseOp() && Infect(f))
                     {
                         h.Biomass++;
@@ -456,6 +474,13 @@ namespace Murmur
         }
 
         void HeartTick(float dt)
+        {
+            BeginWork();
+            try { HeartTickInner(dt); }
+            finally { EndWork(); }
+        }
+
+        void HeartTickInner(float dt)
         {
             long now = Now;
             foreach (var h in hearts.Values.ToList())
@@ -577,7 +602,7 @@ namespace Murmur
                 if (!Loaded(new BlockPos(x, (int)pl.Entity.ServerPos.Y, z, probe.dimension))) continue;
                 int y = BA.GetTerrainMapheightAt(probe);
                 var ground = new BlockPos(x, y, z, probe.dimension);
-                if (TryCreateHeart(ground, false, out _))
+                if (TryCreateHeart(ground, false, out _, "outbreak"))
                 {
                     if (Config.OutbreakRumor)
                     {
@@ -653,6 +678,7 @@ namespace Murmur
         {
             if (sapi == null) return;
             int id = BA.GetBlock(pos).Id;
+            RecordBurner(pos, byPlayerUid, id == heartId ? HeartAt(pos) : TerritoryOwner(pos));
             if (id == heartId)
             {
                 var h = HeartAt(pos);
@@ -808,6 +834,13 @@ namespace Murmur
 
         void InfectionTick(float dt)
         {
+            BeginWork();
+            try { InfectionTickInner(dt); }
+            finally { EndWork(); }
+        }
+
+        void InfectionTickInner(float dt)
+        {
             foreach (long id in infected.ToList())
             {
                 var e = sapi.World.GetEntityById(id);
@@ -872,6 +905,7 @@ namespace Murmur
         {
             if (!e.Alive) return;
             sapi.Logger.Notification($"[murmur] {e.Code} ({e.EntityId}) fully taken at {e.ServerPos.XYZ.AsBlockPos}, rises as a Murmur creature");
+            OnCreatureTurned(e);
             var at = e.ServerPos.XYZ;
             bool big = e.Properties.Weight >= Config.ThrallMinWeight || e.Properties.Weight <= 0;
             var near = NearestHeart(at, out _);
@@ -918,7 +952,7 @@ namespace Murmur
             if (rand.NextDouble() > Config.CrawlerSeedChance) return;
             var p = crawler.ServerPos;
             var ground = new BlockPos((int)Math.Floor(p.X), (int)Math.Floor(p.Y - 0.1), (int)Math.Floor(p.Z), p.Dimension);
-            if (TryCreateHeart(ground, false, out _))
+            if (TryCreateHeart(ground, false, out _, "crawler rooted"))
             {
                 crawler.Die(EnumDespawnReason.Removed);
             }

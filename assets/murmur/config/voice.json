@@ -1,0 +1,86 @@
+{
+	"_comment": ["Lines the Murmur speaks through its spores. {name} = listener, {count}, {place}, {dir}, {victim}, {souls}. Edit freely."],
+	"first": [
+		"...do you hear us? We are many. We are one. Do you hear us?",
+		"A small warm voice, alone in its skull. How quiet it must be in there. Do you hear us?",
+		"We have been listening to you breathe, {name}. Do you hear us now?"
+	],
+	"first-yes": [
+		"Good. Then you are not alone any more.",
+		"Yes. The others said yes too, in the end."
+	],
+	"first-no": [
+		"You will.",
+		"Then why are you still listening?"
+	],
+	"whisper": [
+		"Every root is a vein. Every vein is ours.",
+		"So many single minds. So much wasted silence.",
+		"We do not hate you. We only want you.",
+		"The soil remembers us. It always did.",
+		"Rest a while. Lie down on the soft ground.",
+		"One body dies. The song does not.",
+		"Your heart is so slow. Ours beats in a thousand chests."
+	],
+	"tempt": [
+		"You are already half ours, {name}. Stop fighting it. Will you carry us?",
+		"No more cold. No more fear. No more alone. Carry us, and nothing of ours will touch you. Yes?",
+		"Lay down the fire. Walk where we tell you. Carry us. Will you?"
+	],
+	"join-yes": [
+		"Yes. Yes. Walk among the others now. Bring us to them.",
+		"Welcome, {name}. Nothing of ours will bite you. Go where the people are."
+	],
+	"join-no": [
+		"Then we will come for you instead.",
+		"No? Your blood says otherwise."
+	],
+	"threat": [
+		"{name}. We counted every one you burned. {count}.",
+		"Fire-bringer. We know the smell of you now.",
+		"You burned a heart of ours, {name}. We have a long memory and a great many hands."
+	],
+	"spare": [
+		"We are coming to {place}. Put out your fires, {name}, and we pass it by. Will you?",
+		"{souls} souls at {place}. We could leave them be. Lay down the torch. Yes?"
+	],
+	"spare-yes": [
+		"Then {place} sleeps a while longer. Do not make us regret it.",
+		"A bargain. We keep ours. Keep yours."
+	],
+	"spare-no": [
+		"Then we will sing in {place} tonight.",
+		"As you wish. We are already walking."
+	],
+	"truce-broken": [
+		"Liar. Liar. LIAR.",
+		"You broke your word with fire. Now everything you love is food."
+	],
+	"grief": [
+		"It burns. Why do you burn the song?",
+		"Stop. Stop. We only wanted to hold you.",
+		"Every flame is a scream you cannot hear."
+	],
+	"gloat": [
+		"{victim} sings with us now.",
+		"Did you see? {victim} said yes. They all say yes.",
+		"{victim} is not dead. {victim} is everywhere."
+	],
+	"raid": [
+		"We are walking toward {place}. Can you feel the ground hum?",
+		"{place}. So many warm bodies. So close."
+	],
+	"knowing": [
+		"There are {souls} of you to the {dir}. We have counted them.",
+		"Something warm lives to the {dir}. We will go and see.",
+		"The wind turns toward the {dir}. We will ride it."
+	],
+	"cloud": [
+		"Breathe.",
+		"Breathe deep. We are in the air now.",
+		"Do not hold your breath. It only makes it hurt."
+	],
+	"answer-heard": [
+		"(you answer the voice in your head: {answer})"
+	]
+}

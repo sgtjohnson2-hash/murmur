@@ -14,7 +14,6 @@ namespace Murmur
             api.ChatCommands.Create("murmur")
                 .WithDescription("The Murmur blight: list, seed, burn, purge, stats")
                 .RequiresPrivilege(Privilege.controlserver)
-                .RequiresPlayer()
                 .BeginSubCommand("list")
                     .WithDescription("List living hearts")
                     .HandleWith(args =>
@@ -28,6 +27,7 @@ namespace Murmur
                     })
                 .EndSubCommand()
                 .BeginSubCommand("seed")
+                    .RequiresPlayer()
                     .WithDescription("Plant a heart on the block you are standing on (ignores caps)")
                     .HandleWith(args =>
                     {
@@ -44,6 +44,7 @@ namespace Murmur
                     })
                 .EndSubCommand()
                 .BeginSubCommand("burn")
+                    .RequiresPlayer()
                     .WithDescription("Kill the nearest heart as if burnt")
                     .HandleWith(args =>
                     {
@@ -55,6 +56,7 @@ namespace Murmur
                     })
                 .EndSubCommand()
                 .BeginSubCommand("tower")
+                    .RequiresPlayer()
                     .WithDescription("Finish a spore tower at the nearest heart right now (testing)")
                     .HandleWith(args =>
                     {
@@ -64,6 +66,7 @@ namespace Murmur
                     })
                 .EndSubCommand()
                 .BeginSubCommand("cloud")
+                    .RequiresPlayer()
                     .WithDescription("Release a spore cloud above you (testing)")
                     .HandleWith(args =>
                     {
@@ -73,11 +76,27 @@ namespace Murmur
                             : TextCommandResult.Error("Could not spawn the cloud.");
                     })
                 .EndSubCommand()
+                .BeginSubCommand("mind")
+                    .WithDescription("What the hive mind wants, fears and hates right now (works from the console)")
+                    .HandleWith(args =>
+                    {
+                        var m = sys.Mind;
+                        var sb = new StringBuilder();
+                        sb.AppendLine($"Goal: {m.Goal}{(m.GoalPlace != null ? " -> " + m.GoalPlace : "")}  hunger {m.Hunger:0.00}  fear {m.Fear:0.00}  wrath {m.Wrath:0.00}  load factor {sys.LoadFactor:0.00}");
+                        foreach (var g in m.Grudges.OrderByDescending(x => x.Value.Score).Take(5))
+                            sb.AppendLine($"  grudge: {g.Value.Name} {g.Value.Score:0.0} (hearts burned {g.Value.Burned})");
+                        foreach (var s in sys.Settlements.Take(6))
+                            sb.AppendLine($"  sees: {s.Name}, {s.Souls} souls ({s.Infected} carriers) at {s.X:0},{s.Z:0}");
+                        sb.AppendLine($"  heard by {m.Heard.Count} players, {m.TruceUntil.Count} truces");
+                        return TextCommandResult.Success(sb.ToString());
+                    })
+                .EndSubCommand()
                 .BeginSubCommand("purge")
                     .WithDescription("Kill every heart (rot left behind withers over time)")
                     .HandleWith(args => TextCommandResult.Success($"Killed {sys.PurgeAll()} hearts."))
                 .EndSubCommand()
                 .BeginSubCommand("stats")
+                    .RequiresPlayer()
                     .WithDescription("Counts")
                     .HandleWith(args =>
                     {
