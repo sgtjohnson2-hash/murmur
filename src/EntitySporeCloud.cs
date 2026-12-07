@@ -18,6 +18,9 @@ namespace Murmur
         const string AgeAttr = "murmur:age";
         float secTimer, groundTimer, fireTimer;
         Vec3d wander = new Vec3d();
+        Entity prey;
+        float preyTimer = 99;
+        long infectedCount;
         WeatherSystemBase weather;
 
         public override bool IsInteractable => false;
@@ -46,8 +49,23 @@ namespace Murmur
             var ba = World.BlockAccessor;
             var wind = ba.GetWindSpeedAt(ServerPos.XYZ) ?? new Vec3d();
             if (World.Rand.NextDouble() < 0.02) wander.Set(World.Rand.NextDouble() - 0.5, 0, World.Rand.NextDouble() - 0.5);
-            double vx = (wind.X * cfg.CloudWindSpeed + wander.X * 0.6) * dt;
-            double vz = (wind.Z * cfg.CloudWindSpeed + wander.Z * 0.6) * dt;
+            // drift toward the nearest living thing it can take
+            preyTimer += dt;
+            if (preyTimer >= 2f && cfg.CloudSeekRange > 0)
+            {
+                preyTimer = 0;
+                prey = World.GetNearestEntity(ServerPos.XYZ, cfg.CloudSeekRange, cfg.CloudSeekRange,
+                    x => x.Alive && x is EntityAgent && !(x is EntityMurmur) && sys.CanBeInfected(x));
+            }
+            double sx = 0, sz = 0;
+            if (prey != null && prey.Alive)
+            {
+                double dx = prey.ServerPos.X - ServerPos.X, dz = prey.ServerPos.Z - ServerPos.Z;
+                double d = Math.Sqrt(dx * dx + dz * dz);
+                if (d > 0.5) { sx = dx / d * cfg.CloudSeekSpeed; sz = dz / d * cfg.CloudSeekSpeed; }
+            }
+            double vx = (wind.X * cfg.CloudWindSpeed + wander.X * 0.6 + sx) * dt;
+            double vz = (wind.Z * cfg.CloudWindSpeed + wander.Z * 0.6 + sz) * dt;
             var probe = new BlockPos((int)ServerPos.X, 0, (int)ServerPos.Z, ServerPos.Dimension);
             if (ba.GetChunkAtBlockPos(new BlockPos(probe.X, (int)ServerPos.Y, probe.Z, probe.dimension)) == null) { Dissolve(); return; }
             int ground = ba.GetTerrainMapheightAt(probe);
@@ -63,7 +81,11 @@ namespace Murmur
             {
                 float r = cfg.CloudRadius;
                 foreach (var e in World.GetEntitiesAround(ServerPos.XYZ, r, r + 2, x => x.Alive && !(x is EntitySporeCloud)))
+                {
+                    if (!sys.CanBeInfected(e)) continue;
                     sys.AddInfection(e, cfg.InfectionPerSecondInCloud * secTimer);
+                    infectedCount++;
+                }
                 secTimer = 0;
             }
 
@@ -101,6 +123,7 @@ namespace Murmur
 
         void Dissolve()
         {
+            World.Logger.Notification($"[murmur] spore cloud dissolved at {ServerPos.XYZ.AsBlockPos} after {WatchedAttributes.GetFloat(AgeAttr):0}s, {infectedCount} infection hits");
             Die(EnumDespawnReason.Expire);
         }
     }

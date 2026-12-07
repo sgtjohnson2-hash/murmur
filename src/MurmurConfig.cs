@@ -20,7 +20,12 @@ namespace Murmur
                 SpreadIntervalSeconds = 10f; SpreadAttemptsPerRound = 6; BaseRadius = 10; MaxRadius = 48;
                 BiomassPerRadius = 40; GrowthChance = 0.5f; MaxHearts = 8;
             }
-            ConfigVersion = 2;
+            if (ConfigVersion < 3)
+            {
+                // 0.2.1: clouds and pods no longer need a player nearby (the Order fights it with nobody online)
+                CloudOnlyWithPlayerWithin = 0; SpawnOnlyWithPlayerWithin = 0;
+            }
+            ConfigVersion = 3;
         }
 
         // ---------- Master switches ----------
@@ -77,8 +82,8 @@ namespace Murmur
         public int MaxPodsPerHeart = 3;
         public float PodSpawnIntervalSeconds = 240f;
         public int MaxCrawlersPerHeart = 3;
-        /// <summary>Pods only birth crawlers when a player is within this many blocks (saves CPU, keeps it fair).</summary>
-        public int SpawnOnlyWithPlayerWithin = 128;
+        /// <summary>Pods only birth crawlers when a player is within this many blocks (0 = always, still capped by MaxCrawlersPerHeart/MaxCreaturesTotal).</summary>
+        public int SpawnOnlyWithPlayerWithin = 0;
         /// <summary>Hard cap on Murmur creatures loaded in the world at once.</summary>
         public int MaxCreaturesTotal = 60;
 
@@ -168,7 +173,11 @@ namespace Murmur
         public bool SporeCloudsEnabled = true;
         public float CloudIntervalSeconds = 90f;
         /// <summary>Clouds are only released when a player is within this many blocks of the tower.</summary>
-        public int CloudOnlyWithPlayerWithin = 160;
+        public int CloudOnlyWithPlayerWithin = 0;
+        /// <summary>Clouds drift toward living creatures within this range (0 = pure wind).</summary>
+        public float CloudSeekRange = 24f;
+        /// <summary>Blocks per second a cloud moves toward its prey, on top of the wind.</summary>
+        public float CloudSeekSpeed = 1.2f;
         public int MaxClouds = 12;
         public float CloudLifetimeSeconds = 240f;
         public float CloudRadius = 4f;

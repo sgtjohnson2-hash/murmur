@@ -125,9 +125,12 @@ namespace Murmur
                 if (!t.Complete || clouds >= Config.MaxClouds) continue;
                 var top = t.Top;
                 if (!Loaded(top) || BA.GetBlock(top).Id != capId) continue;
-                if (!PlayerWithin(top.ToVec3d(), Config.CloudOnlyWithPlayerWithin)) continue;
+                if (Config.CloudOnlyWithPlayerWithin > 0 && !PlayerWithin(top.ToVec3d(), Config.CloudOnlyWithPlayerWithin)) continue;
                 if (SpawnCreature("sporecloud", new Vec3d(top.X + 0.5, top.Y + 2, top.Z + 0.5), h.Key, ignoreCreatureCap: true) != null)
+                {
                     clouds++;
+                    sapi.Logger.Notification($"[murmur] spore cloud released at {top} ({clouds} in the air)");
+                }
             }
         }
 

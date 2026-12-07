@@ -539,8 +539,7 @@ namespace Murmur
         {
             if (h.Pods.Count == 0) return;
             var center = h.Pos.ToVec3d();
-            bool playerNear = sapi.World.AllOnlinePlayers.Any(p => p.Entity != null && p.Entity.ServerPos.DistanceTo(center) < Config.SpawnOnlyWithPlayerWithin);
-            if (!playerNear) return;
+            if (Config.SpawnOnlyWithPlayerWithin > 0 && !PlayerWithin(center, Config.SpawnOnlyWithPlayerWithin)) return;
             int total = 0, mine = 0;
             foreach (var e in sapi.World.LoadedEntities.Values)
             {
@@ -749,6 +748,8 @@ namespace Murmur
         // =====================================================================
         //  Infection
         // =====================================================================
+        public bool CanBeInfected(Entity e) => !IsImmune(e);
+
         bool IsImmune(Entity e)
         {
             if (e == null || !e.Alive || e.Code == null) return true;
