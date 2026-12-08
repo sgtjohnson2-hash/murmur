@@ -35,6 +35,10 @@ and the whole colony withers.
 
 Every number above is in `ModConfig/murmur.json` (created on first server start).
 
+## v0.3.2
+
+- Fix: with no living hearts the lurking mind threw an ArgumentOutOfRangeException on every think (log spam, no crash).
+
 ## v0.3.1: the hidden heart
 
 The mind's seat is its **prime heart** (the oldest, biggest one). It does not sit in the open.

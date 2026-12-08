@@ -143,6 +143,7 @@ namespace Murmur
         void LurkThink(List<EntityMurmur> bodies)
         {
             SetGoal("lurk", null, null);
+            if (hearts.Count == 0) return; // nothing alive to plan from (0.3.2 fix: indexed an empty list every think)
 
             // grow away from the nearest people
             foreach (var h in hearts.Values)

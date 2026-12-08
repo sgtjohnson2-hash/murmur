@@ -13,7 +13,7 @@
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <OutputPath>bin\$(Configuration)\Mods\murmur</OutputPath>
-    <ModVersion>0.3.1</ModVersion>
+    <ModVersion>0.3.2</ModVersion>
     <VINTAGE_STORY Condition="'$(VINTAGE_STORY)' == ''">/opt/vsreal</VINTAGE_STORY>
     <VsLibDir Condition="Exists('$(VINTAGE_STORY)/Lib/Newtonsoft.Json.dll')">$(VINTAGE_STORY)/Lib</VsLibDir>
     <VsLibDir Condition="'$(VsLibDir)' == ''">$(VINTAGE_STORY)</VsLibDir>
