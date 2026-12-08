@@ -50,11 +50,16 @@ namespace Murmur
             sapi.Event.OnEntityLoaded += TrackBlighted;
             sapi.Event.OnEntitySpawn += TrackBlighted;
             sapi.Event.RegisterGameTickListener(DragonTick, 500);
+            sapi.Event.RegisterGameTickListener(InfestedTick, 2000);
 
             // hooks for other mods (Wyrmbond dragons burning the blight), no reference to this assembly needed
             sapi.ObjectCache["murmur.isRot"] = (System.Func<BlockPos, bool>)(p => p != null && Loaded(p) && IsMurmurBlock(p));
             sapi.ObjectCache["murmur.findRot"] = (System.Func<Vec3d, int, BlockPos>)FindRotNear;
             sapi.ObjectCache["murmur.ignite"] = (Action<BlockPos, string>)((p, by) => { if (p != null && Loaded(p)) Ignite(p, by); });
+            // Living Wild: infect bodies it spawns or simulates, and read colony territories for off-screen herds
+            sapi.ObjectCache["murmur.addInfection"] = (Action<Entity, float>)((e, v) => { if (e != null && v > 0) AddInfection(e, v); });
+            sapi.ObjectCache["murmur.territories"] = (System.Func<List<double[]>>)(() =>
+                hearts.Values.Select(h => new[] { h.X + 0.5, (double)h.Y + h.Depth, h.Z + 0.5, Radius(h), h.Pos.dimension }).ToList());
             sapi.ObjectCache["murmur.isBlighted"] = (System.Func<Entity, bool>)IsBlighted;
             // another mod may take over turning (Wyrmbond keeps a dragon's body and drives it): return true to claim it
             sapi.ObjectCache["murmur.turnHandlers"] = turnHandlers;
@@ -66,9 +71,16 @@ namespace Murmur
 
         void TrackBlighted(Entity e)
         {
-            if (!IsBlighted(e)) return;
+            if (!IsBlighted(e))
+            {
+                // a body that loads (or another mod spawns) part-infected keeps ticking toward turning
+                if (e.WatchedAttributes.GetFloat(InfectionAttr) > 0 && !IsImmune(e)) infected.Add(e.EntityId);
+                return;
+            }
             HookBlightedDamage(e);
-            if (MurmurDriven(e)) blighted.Add(e.EntityId);
+            if (!MurmurDriven(e)) return;
+            if (IsDragon(e)) blighted.Add(e.EntityId);
+            if (!(e is EntityPlayer) && !(e is EntityMurmur)) { infested.Add(e.EntityId); AddHiveAi(e); }
         }
 
         /// <summary>Lets another mod claim a turning body. True = claimed: alive, marked murmur:turned, not ours to drive.</summary>
@@ -92,15 +104,8 @@ namespace Murmur
         /// <summary>The dragon is taken: same body, new master.</summary>
         void BlightDragon(Entity e)
         {
-            e.WatchedAttributes.SetBool(BlightedAttr, true);
-            e.WatchedAttributes.SetFloat(InfectionAttr, 1f);
-            infected.Remove(e.EntityId);
+            Infest(e);
             blighted.Add(e.EntityId);
-            HookBlightedDamage(e);
-            // a tamed dragon's bond is broken (Wyrmbond attrs); the blight answers to nobody
-            e.WatchedAttributes.RemoveAttribute("wyrmbondTamed");
-            e.WatchedAttributes.RemoveAttribute("wyrmbondOwnerUid");
-            sapi.Logger.Notification($"[murmur] dragon {e.Code} ({e.EntityId}) is blighted at {e.ServerPos.XYZ.AsBlockPos}");
             foreach (var p in sapi.World.AllOnlinePlayers.OfType<IServerPlayer>())
                 if (p.Entity != null && p.Entity.ServerPos.DistanceTo(e.ServerPos.XYZ) < 160)
                     p.SendMessage(GlobalConstants.GeneralChatGroup, Lang.Get("murmur:dragon-blighted"), EnumChatType.Notification);
@@ -122,6 +127,8 @@ namespace Murmur
 
         void OnBlightedDeath(Entity e, DamageSource src)
         {
+            infested.Remove(e.EntityId); hiveAiDone.Remove(e.EntityId); blightHooked.Remove(e.EntityId);
+            if (!IsDragon(e)) return; // small bodies just die; dragons burst
             blighted.Remove(e.EntityId);
             nextBreathMs.Remove(e.EntityId);
             bool fire = src?.Type == EnumDamageType.Fire;

@@ -140,7 +140,7 @@ namespace Murmur
             return "The mind now: " + mind.Phase;
         }
 
-        void LurkThink(List<EntityMurmur> bodies)
+        void LurkThink(List<EntityAgent> bodies)
         {
             SetGoal("lurk", null, null);
             if (hearts.Count == 0) return; // nothing alive to plan from (0.3.2 fix: indexed an empty list every think)
@@ -183,7 +183,7 @@ namespace Murmur
                 var site = new Vec3d(from.X + 0.5 + Math.Cos(ang) * dist, from.Y + from.Depth, from.Z + 0.5 + Math.Sin(ang) * dist);
                 if (!EmptyLand(site)) continue;
                 if (NearestHeart(site, out double hd) != null && hd < Config.MinHeartSpacing) continue;
-                var crawler = bodies.Where(b => b.IsCrawler && AiTaskMurmurMarch.GetGoal(b, out _) == null)
+                var crawler = bodies.Where(b => IsCrawlerBody(b) && AiTaskMurmurMarch.GetGoal(b, out _) == null)
                                     .OrderBy(b => b.ServerPos.DistanceTo(site)).FirstOrDefault();
                 if (crawler == null) return;
                 AiTaskMurmurMarch.SetGoal(crawler, site, "seed");

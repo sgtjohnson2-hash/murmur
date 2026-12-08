@@ -38,7 +38,12 @@ namespace Murmur
                 CarrierThreshold = 0.5f; CarrierShedChance = 0.01f;
             }
             // v6 (0.3.1) only adds new fields; their defaults come from the field initialisers
-            ConfigVersion = 7;
+            if (ConfigVersion < 8)
+            {
+                // 0.5.0: Bill: all animals can be infected
+                InfectionImmune.RemoveAll(c => c == "game:fish-*" || c == "game:butterfly-*");
+            }
+            ConfigVersion = 8;
         }
 
         // ---------- Master switches ----------
@@ -121,7 +126,7 @@ namespace Murmur
         /// <summary>Animals and NPCs at full infection turn into Murmur creatures.</summary>
         public bool CreaturesTurn = true;
         /// <summary>Entity codes that never get infected (wildcards). Players are handled separately.</summary>
-        public List<string> InfectionImmune = new() { "murmur:*", "game:drifter-*", "game:shiver-*", "game:bowtorn-*", "game:bell*", "game:locust-*", "game:eidolon*", "game:erel*", "game:mechhelper*", "game:boat*", "game:mannequin*", "game:strawdummy*", "game:butterfly-*", "game:fish-*" };
+        public List<string> InfectionImmune = new() { "murmur:*", "game:drifter-*", "game:shiver-*", "game:bowtorn-*", "game:bell*", "game:locust-*", "game:eidolon*", "game:erel*", "game:mechhelper*", "game:boat*", "game:mannequin*", "game:strawdummy*" };
         /// <summary>Creatures lighter than this become crawlers when they turn, heavier ones become thralls.</summary>
         public float ThrallMinWeight = 30f;
         /// <summary>Players: above this infection they take slow damage.</summary>
@@ -270,6 +275,14 @@ namespace Murmur
         public float BlightedFireDamageMultiplier = 2f;
         public int BlightedDeathClouds = 2;
         public float BlightedDeathHeartChance = 0.5f;
+
+        // ---- 0.5.0: infested creatures keep their own bodies ----
+        /// <summary>A fully taken creature stays in its own body with blight growing on it (false: old thrall/crawler swap).</summary>
+        public bool InfestKeepsBody = true;
+        public float InfestedHuntRange = 16f;
+        /// <summary>Bite damage is 1 + hitbox width x height x 2.5 (1..7), times this.</summary>
+        public float InfestedDamageScale = 1f;
+        public float InfestedBiteInfection = 0.08f;
 
         public List<string> PeopleCodes = new() { "game:player", "holyorder:*", "game:trader-*", "game:villager-*", "*:ork-*", "*goblin*", "wyrmbond:*" };
 

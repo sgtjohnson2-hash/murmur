@@ -35,6 +35,18 @@ and the whole colony withers.
 
 Every number above is in `ModConfig/murmur.json` (created on first server start).
 
+## v0.5.0: every creature, its own body
+
+Bill: "Creatures should rise as an infested version of whatever they were, it shouldn't be a new model but an addition to their model."
+
+- **All animals can catch it.** Fish and butterflies are off the immune list (migrated). Birds, bats and anything from other mods that is a living `EntityAgent` with health can be infected.
+- **They keep their own body.** A fully taken creature (animal, Holy Order man, ork, goblin, trader, dragon) is not swapped for a thrall. It stays alive in its own model with `murmur:blighted` set. `InfestKeepsBody: false` brings back the old swap.
+- **Growths on their own model.** On the client, Murmur clones the creature's shape and hangs blight growths on its own elements: mottled pustules, glowing spore sacs on stalks, and leaning tendrils. Because they are children of the creature's own bones, they move with its animations. Placement is seeded by the entity id, so a body always looks the same. It works on any shape, including modded ones. Living bodies at 60%+ infection, players included, show the first 2–4 growths.
+- **Generic hive AI.** On the server every infested creature with an AI gets two added tasks: `murmurhunt` (go for the nearest living thing that can still be taken, people first, and bite: 1 + hitbox width × height × 2.5 damage (1–7) and +0.08 infection) and `murmurmarch` (the mind's raid and defend orders). Flee/panic tasks are blocked. Bodies without an AI still carry and shed spores. Infested creatures shed spores like carriers, in budgeted batches.
+- Players who die infected still rise as thralls (a player's own model can't be kept without the player). The thrall gets growths too.
+
+Hooks for Living Wild (ObjectCache): `murmur.addInfection` Action<Entity,float>, `murmur.territories` Func<List<double[]>> ({x, y, z, radius, dim} per colony). Bodies that load or spawn with `murmur:infection` > 0 now keep ticking toward turning.
+
 ## v0.4.0: blighted dragons
 
 Dragons hate the blight and burn it (that part lives in Wyrmbond), but they can catch it.

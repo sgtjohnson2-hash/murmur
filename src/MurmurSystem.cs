@@ -107,6 +107,7 @@ namespace Murmur
             api.RegisterEntity("Murmur.EntitySporeCloud", typeof(EntitySporeCloud));
             api.RegisterEntity("Murmur.EntitySporePlasma", typeof(EntitySporePlasma));
             AiTaskRegistry.Register<AiTaskMurmurMarch>("murmurmarch");
+            AiTaskRegistry.Register<AiTaskMurmurHunt>("murmurhunt");
         }
 
         // =====================================================================
@@ -148,6 +149,7 @@ namespace Murmur
         public override void StartClientSide(Vintagestory.API.Client.ICoreClientAPI api)
         {
             ClientFx.Start(api);
+            Growths.Start(api);
         }
 
         public override void AssetsFinalize(ICoreAPI api)
@@ -923,6 +925,7 @@ namespace Murmur
             if (!e.Alive) return;
             if (OfferTurn(e)) { OnCreatureTurned(e); return; }
             if (IsDragon(e)) { OnCreatureTurned(e); BlightDragon(e); return; }
+            if (Config.InfestKeepsBody && e is EntityAgent && !(e is EntityPlayer)) { OnCreatureTurned(e); Infest(e); return; }
             sapi.Logger.Notification($"[murmur] {e.Code} ({e.EntityId}) fully taken at {e.ServerPos.XYZ.AsBlockPos}, rises as a Murmur creature");
             OnCreatureTurned(e);
             var at = e.ServerPos.XYZ;

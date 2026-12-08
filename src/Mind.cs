@@ -180,7 +180,7 @@ namespace Murmur
             int reach = Config.RaidRange + Config.MaxTerritoryRadius;
             foreach (var e in sapi.World.LoadedEntities.Values)
             {
-                if (!e.Alive || !IsPerson(e)) continue;
+                if (!e.Alive || !IsPerson(e) || IsBlighted(e)) continue;
                 if (e is EntityPlayer ep && ep.Player?.WorldData?.CurrentGameMode != EnumGameMode.Survival) continue;
                 var p = e.ServerPos;
                 bool near = false;
@@ -211,7 +211,7 @@ namespace Murmur
             long unix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             foreach (var k in mind.TruceUntil.Where(kv => kv.Value < unix).Select(kv => kv.Key).ToList()) mind.TruceUntil.Remove(k);
 
-            var bodies = sapi.World.LoadedEntities.Values.OfType<EntityMurmur>().Where(e => e.Alive).ToList();
+            var bodies = HiveBodies();
 
             // 0) the prime heart digs itself in; the mind decides whether it is still time to hide
             EnsurePrime();
@@ -262,7 +262,7 @@ namespace Murmur
             if (best != null && bestScore > 1.2)
             {
                 var idle = bodies.Where(b => AiTaskMurmurMarch.GetGoal(b, out _) == null && b.ServerPos.DistanceTo(best.Center) < Config.RaidRange + 32)
-                                 .OrderBy(b => b.IsCrawler ? 1 : 0).ThenBy(b => b.ServerPos.DistanceTo(best.Center)).ToList();
+                                 .OrderBy(b => IsCrawlerBody(b) ? 1 : 0).ThenBy(b => b.ServerPos.DistanceTo(best.Center)).ToList();
                 int party = (int)Math.Ceiling(Config.MaxRaidParty * Math.Max(0.25, factor));
                 if (idle.Count >= 2)
                 {
@@ -284,7 +284,7 @@ namespace Murmur
                     var dir = best.Center.SubCopy(from); dir.Y = 0;
                     double len = Math.Max(1, Math.Sqrt(dir.X * dir.X + dir.Z * dir.Z));
                     var site = from.AddCopy(dir.X / len * dist, 0, dir.Z / len * dist);
-                    var crawler = bodies.Where(b => b.IsCrawler && AiTaskMurmurMarch.GetGoal(b, out _) == null)
+                    var crawler = bodies.Where(b => IsCrawlerBody(b) && AiTaskMurmurMarch.GetGoal(b, out _) == null)
                                         .OrderBy(b => b.ServerPos.DistanceTo(site)).FirstOrDefault();
                     if (crawler != null)
                     {
