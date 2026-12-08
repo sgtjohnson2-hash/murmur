@@ -105,6 +105,7 @@ namespace Murmur
             api.RegisterBlockClass("Murmur.BlockRotHeart", typeof(BlockRotHeart));
             api.RegisterEntity("Murmur.EntityMurmur", typeof(EntityMurmur));
             api.RegisterEntity("Murmur.EntitySporeCloud", typeof(EntitySporeCloud));
+            api.RegisterEntity("Murmur.EntitySporePlasma", typeof(EntitySporePlasma));
             AiTaskRegistry.Register<AiTaskMurmurMarch>("murmurmarch");
         }
 
@@ -139,6 +140,7 @@ namespace Murmur
             api.Event.RegisterGameTickListener(OutbreakTick, 60000);
             api.Event.RegisterGameTickListener(MindTick, 1000);
             StartVoice(api);
+            StartDragons();
 
             Commands.Register(api, this);
         }
@@ -793,6 +795,7 @@ namespace Murmur
         {
             if (e == null || !e.Alive || e.Code == null) return true;
             if (e.Code.Domain == Domain) return true;
+            if (e.WatchedAttributes.GetBool(BlightedAttr)) return true;
             if (e is EntityPlayer ep)
             {
                 var mode = ep.Player?.WorldData?.CurrentGameMode;
@@ -815,6 +818,7 @@ namespace Murmur
         public void AddInfection(Entity e, float amount)
         {
             if (IsImmune(e)) return;
+            if (IsDragon(e)) amount *= Config.DragonInfectionScale; // big, hot-blooded: slow to take
             float before = e.WatchedAttributes.GetFloat(InfectionAttr);
             float after = Math.Min(1f, before + amount);
             e.WatchedAttributes.SetFloat(InfectionAttr, after);
@@ -917,6 +921,7 @@ namespace Murmur
         void Turn(Entity e)
         {
             if (!e.Alive) return;
+            if (IsDragon(e)) { OnCreatureTurned(e); BlightDragon(e); return; }
             sapi.Logger.Notification($"[murmur] {e.Code} ({e.EntityId}) fully taken at {e.ServerPos.XYZ.AsBlockPos}, rises as a Murmur creature");
             OnCreatureTurned(e);
             var at = e.ServerPos.XYZ;
@@ -928,6 +933,7 @@ namespace Murmur
 
         void OnEntityDeath(Entity e, DamageSource src)
         {
+            if (IsBlighted(e)) { OnBlightedDeath(e, src); return; }
             if (!(e is EntityPlayer)) return;
             float v = e.WatchedAttributes.GetFloat(InfectionAttr);
             e.WatchedAttributes.RemoveAttribute(InfectionAttr);
@@ -978,7 +984,8 @@ namespace Murmur
         public bool IsMurmurBlock(BlockPos pos) => sapi != null && murmurBlockIds.Contains(BA.GetBlock(pos).Id);
 
         /// <summary>True for Murmur creatures (thralls, crawlers).</summary>
-        public static bool IsMurmurEntity(Entity e) => e is EntityMurmur;
+        /// <summary>Murmur creatures, including dragons the blight has taken.</summary>
+        public static bool IsMurmurEntity(Entity e) => e is EntityMurmur || IsBlighted(e);
 
         /// <summary>Drifting spore cloud (not a creature; cannot be fought, only burnt or washed out by rain).</summary>
         public static bool IsSporeCloud(Entity e) => e is EntitySporeCloud;

@@ -38,7 +38,7 @@ namespace Murmur
                 CarrierThreshold = 0.5f; CarrierShedChance = 0.01f;
             }
             // v6 (0.3.1) only adds new fields; their defaults come from the field initialisers
-            ConfigVersion = 6;
+            ConfigVersion = 7;
         }
 
         // ---------- Master switches ----------
@@ -250,6 +250,26 @@ namespace Murmur
         public int LurkSettlementDistance = 150;
         /// <summary>Once risen, it stays risen at least this long before it may go back into hiding.</summary>
         public float MinRiseMinutes = 20f;
+
+        // ---- 0.4.0: blighted dragons ----
+        /// <summary>Dragons (other mods' creatures) can be infected and become blighted spore-plasma beasts.</summary>
+        public bool DragonsEnabled = true;
+        public List<string> DragonCodes = new() { "fantasycreatures:dragon*", "fantasycreatures:*dragon*", "fantasycreatures:wyvern*" };
+        /// <summary>Dragons take infection this much slower than other creatures.</summary>
+        public float DragonInfectionScale = 0.35f;
+        public float PlasmaCooldownSeconds = 6f;
+        public float PlasmaRange = 28f;
+        /// <summary>Blocks per second.</summary>
+        public float PlasmaSpeed = 16f;
+        public float PlasmaDamage = 4f;
+        public float PlasmaInfection = 0.2f;
+        public float PlasmaBurstRadius = 3f;
+        /// <summary>Ground blocks a burst tries to rot (outside colonies this rot withers again unless claimed).</summary>
+        public int PlasmaRotBlocks = 4;
+        public float PlasmaHeartSeedChance = 0.01f;
+        public float BlightedFireDamageMultiplier = 2f;
+        public int BlightedDeathClouds = 2;
+        public float BlightedDeathHeartChance = 0.5f;
 
         public List<string> PeopleCodes = new() { "game:player", "holyorder:*", "game:trader-*", "game:villager-*", "*:ork-*", "*goblin*", "wyrmbond:*" };
 

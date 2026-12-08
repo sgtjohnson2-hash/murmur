@@ -130,7 +130,7 @@ namespace Murmur
     static class ClientFx
     {
         static ICoreClientAPI capi;
-        static SimpleParticleProperties cloud, shed;
+        static SimpleParticleProperties cloud, shed, plasma;
 
         public static void Start(ICoreClientAPI api)
         {
@@ -143,6 +143,10 @@ namespace Murmur
             shed = new SimpleParticleProperties(1, 2, ColorUtil.ToRgba(160, 230, 170, 70), new Vec3d(), new Vec3d(),
                 new Vec3f(-0.05f, 0.02f, -0.05f), new Vec3f(0.05f, 0.12f, 0.05f), 1.6f, -0.01f, 0.15f, 0.35f, EnumParticleModel.Quad);
             shed.VertexFlags = 64; // faint glow
+            plasma = new SimpleParticleProperties(3, 5, ColorUtil.ToRgba(220, 190, 120, 230), new Vec3d(), new Vec3d(),
+                new Vec3f(-0.3f, -0.3f, -0.3f), new Vec3f(0.3f, 0.3f, 0.3f), 0.7f, 0.2f, 0.5f, 1.1f, EnumParticleModel.Quad);
+            plasma.VertexFlags = 200; // bright glow
+            plasma.SizeEvolve = EvolvingNatFloat.create(EnumTransformFunction.LINEAR, -0.6f);
             api.Event.RegisterGameTickListener(CarrierParticles, 300);
         }
 
@@ -156,6 +160,15 @@ namespace Murmur
             capi.World.SpawnParticles(cloud);
         }
 
+        public static void PlasmaParticles(Entity glob)
+        {
+            if (capi == null || plasma == null) return;
+            var p = glob.Pos;
+            plasma.MinPos.Set(p.X - 0.25, p.Y - 0.25, p.Z - 0.25);
+            plasma.AddPos.Set(0.5, 0.5, 0.5);
+            capi.World.SpawnParticles(plasma);
+        }
+
         static void CarrierParticles(float dt)
         {
             var me = capi?.World?.Player?.Entity;
@@ -163,6 +176,8 @@ namespace Murmur
             foreach (var e in capi.World.GetEntitiesAround(me.Pos.XYZ, 40, 20, x => x.Alive))
             {
                 if (e.WatchedAttributes.GetFloat(MurmurSystem.InfectionAttr) < 0.3f) continue;
+                if (e.WatchedAttributes.GetBool(MurmurSystem.BlightedAttr)) { shed.MinQuantity = 6; shed.AddQuantity = 6; }
+                else { shed.MinQuantity = 1; shed.AddQuantity = 2; }
                 shed.MinPos.Set(e.Pos.X - e.SelectionBox.XSize / 2, e.Pos.Y + 0.2, e.Pos.Z - e.SelectionBox.ZSize / 2);
                 shed.AddPos.Set(e.SelectionBox.XSize, e.SelectionBox.YSize * 0.8, e.SelectionBox.ZSize);
                 capi.World.SpawnParticles(shed);

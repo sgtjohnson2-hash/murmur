@@ -35,6 +35,18 @@ and the whole colony withers.
 
 Every number above is in `ModConfig/murmur.json` (created on first server start).
 
+## v0.4.0: blighted dragons
+
+Dragons hate the blight and burn it (that part lives in Wyrmbond), but they can catch it.
+
+- Dragons (`DragonCodes`, default Fantasy Creatures dragons and wyverns) take infection at `DragonInfectionScale` (0.35) of the normal rate, from spore clouds, carriers, rot and thrall hits.
+- Fully taken, a dragon is **not** replaced. The same body keeps its model and flight and gets the watched bool `murmur:blighted`. A tamed Wyrmbond dragon loses its bond. It sheds heavy spores, and every ~6 s it spits a glowing glob of **spore plasma** at the nearest living thing it can see within 28 blocks (people first). A burst hurts (4), infects (0.2) everything within 3 blocks and rots the ground it splashes. Outside a colony that rot withers again, and 1 burst in 100 can start a heart.
+- Fire hurts it double. Thralls and plasma don't hurt it. Killed by fire, it dies clean. Killed any other way, it bursts into 2 spore clouds and, half the time, a new heart.
+- Off switch: `DragonsEnabled`. No other mod is required.
+
+Hooks for other mods (sapi.ObjectCache, no assembly reference needed):
+`murmur.isRot` Func<BlockPos,bool>, `murmur.findRot` Func<Vec3d,int,BlockPos> (nearest rot within range, cheap), `murmur.ignite` Action<BlockPos,string> (burn rot at a block, second arg = who burned it, for grudges), `murmur.isBlighted` Func<Entity,bool>. `IsMurmurEntity` is now also true for blighted dragons.
+
 ## v0.3.2
 
 - Fix: with no living hearts the lurking mind threw an ArgumentOutOfRangeException on every think (log spam, no crash).
