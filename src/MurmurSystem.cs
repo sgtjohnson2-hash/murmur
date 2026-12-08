@@ -795,7 +795,7 @@ namespace Murmur
         {
             if (e == null || !e.Alive || e.Code == null) return true;
             if (e.Code.Domain == Domain) return true;
-            if (e.WatchedAttributes.GetBool(BlightedAttr)) return true;
+            if (IsBlighted(e)) return true;
             if (e is EntityPlayer ep)
             {
                 var mode = ep.Player?.WorldData?.CurrentGameMode;
@@ -921,6 +921,7 @@ namespace Murmur
         void Turn(Entity e)
         {
             if (!e.Alive) return;
+            if (OfferTurn(e)) { OnCreatureTurned(e); return; }
             if (IsDragon(e)) { OnCreatureTurned(e); BlightDragon(e); return; }
             sapi.Logger.Notification($"[murmur] {e.Code} ({e.EntityId}) fully taken at {e.ServerPos.XYZ.AsBlockPos}, rises as a Murmur creature");
             OnCreatureTurned(e);

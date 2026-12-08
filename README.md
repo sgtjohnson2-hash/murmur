@@ -47,6 +47,8 @@ Dragons hate the blight and burn it (that part lives in Wyrmbond), but they can 
 Hooks for other mods (sapi.ObjectCache, no assembly reference needed):
 `murmur.isRot` Func<BlockPos,bool>, `murmur.findRot` Func<Vec3d,int,BlockPos> (nearest rot within range, cheap), `murmur.ignite` Action<BlockPos,string> (burn rot at a block, second arg = who burned it, for grudges), `murmur.isBlighted` Func<Entity,bool>. `IsMurmurEntity` is now also true for blighted dragons.
 
+0.4.1, so Wyrmbond can drive the dragon body itself: `murmur.turnHandlers` List<Func<Entity,bool>> (a handler that returns true claims a turning body: it stays alive, gets `murmur:turned`, is immune, thralls and plasma don't hurt it, it still bursts on a non-fire death, and Murmur does not fire plasma from it), `murmur.sporeBurst` Action<Vec3d,float radius,float infection,long sourceId> (particles, infection, a little rot, budgeted), `murmur.spitPlasma` Action<Entity shooter,Entity target> (Murmur's visible plasma glob). Without Wyrmbond, Murmur drives blighted dragons itself.
+
 ## v0.3.2
 
 - Fix: with no living hearts the lurking mind threw an ArgumentOutOfRangeException on every think (log spam, no crash).

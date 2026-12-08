@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Config;
@@ -23,12 +24,18 @@ namespace Murmur
     public partial class MurmurSystem
     {
         public const string BlightedAttr = "murmur:blighted";
+        /// <summary>Set by another mod's turn handler: the body is the hive's, but that mod drives it.</summary>
+        public const string TurnedAttr = "murmur:turned";
+        readonly List<System.Func<Entity, bool>> turnHandlers = new();
         readonly HashSet<long> blighted = new();
         readonly Dictionary<long, long> nextBreathMs = new();
         readonly HashSet<long> blightHooked = new();
         AssetLocation[] dragonGlobs;
 
-        public static bool IsBlighted(Entity e) => e != null && e.WatchedAttributes.GetBool(BlightedAttr);
+        /// <summary>Taken by the hive but kept in its own body (Murmur-driven or another mod's).</summary>
+        public static bool IsBlighted(Entity e) => e != null && (e.WatchedAttributes.GetBool(BlightedAttr) || e.WatchedAttributes.GetBool(TurnedAttr));
+        /// <summary>Murmur itself drives this one's spore plasma.</summary>
+        static bool MurmurDriven(Entity e) => e != null && e.WatchedAttributes.GetBool(BlightedAttr) && !e.WatchedAttributes.GetBool(TurnedAttr);
 
         public bool IsDragon(Entity e)
         {
@@ -49,13 +56,37 @@ namespace Murmur
             sapi.ObjectCache["murmur.findRot"] = (System.Func<Vec3d, int, BlockPos>)FindRotNear;
             sapi.ObjectCache["murmur.ignite"] = (Action<BlockPos, string>)((p, by) => { if (p != null && Loaded(p)) Ignite(p, by); });
             sapi.ObjectCache["murmur.isBlighted"] = (System.Func<Entity, bool>)IsBlighted;
+            // another mod may take over turning (Wyrmbond keeps a dragon's body and drives it): return true to claim it
+            sapi.ObjectCache["murmur.turnHandlers"] = turnHandlers;
+            // the spore effect on its own: particles, infection within radius, a little rot (budgeted)
+            sapi.ObjectCache["murmur.sporeBurst"] = (Action<Vec3d, float, float, long>)((at, radius, inf, src) => { if (at != null) SporeBurst(at, radius, inf, 0, src); });
+            // a visible glob of spore plasma from shooter at target (it bursts like Murmur's own dragons')
+            sapi.ObjectCache["murmur.spitPlasma"] = (Action<Entity, Entity>)((from, to) => { if (from != null && to != null && from.Alive && to.Alive) Breathe(from, to); });
         }
 
         void TrackBlighted(Entity e)
         {
             if (!IsBlighted(e)) return;
-            blighted.Add(e.EntityId);
             HookBlightedDamage(e);
+            if (MurmurDriven(e)) blighted.Add(e.EntityId);
+        }
+
+        /// <summary>Lets another mod claim a turning body. True = claimed: alive, marked murmur:turned, not ours to drive.</summary>
+        bool OfferTurn(Entity e)
+        {
+            foreach (var h in turnHandlers.ToList())
+            {
+                bool taken;
+                try { taken = h(e); } catch (Exception ex) { sapi.Logger.Error("[murmur] turn handler: " + ex); continue; }
+                if (!taken) continue;
+                e.WatchedAttributes.SetBool(TurnedAttr, true);
+                e.WatchedAttributes.SetFloat(InfectionAttr, 1f);
+                infected.Remove(e.EntityId);
+                HookBlightedDamage(e);
+                sapi.Logger.Notification($"[murmur] {e.Code} ({e.EntityId}) taken, body kept by another mod");
+                return true;
+            }
+            return false;
         }
 
         /// <summary>The dragon is taken: same body, new master.</summary>
@@ -188,9 +219,12 @@ namespace Murmur
         }
 
         /// <summary>Called by a plasma glob where it bursts.</summary>
-        public void PlasmaBurst(Vec3d at, long shooterId)
+        public void PlasmaBurst(Vec3d at, long shooterId) => SporeBurst(at, Config.PlasmaBurstRadius, Config.PlasmaInfection, Config.PlasmaDamage, shooterId);
+
+        public void SporeBurst(Vec3d at, float radius, float infection, float damage, long shooterId)
         {
-            float r = Config.PlasmaBurstRadius;
+            float r = Math.Clamp(radius, 0.5f, 8f);
+            BurstFx(at, r);
             var src = new DamageSource { Source = EnumDamageSource.Entity, Type = EnumDamageType.PiercingAttack, SourceEntity = sapi.World.GetEntityById(shooterId) };
             src.CauseEntity = src.SourceEntity;
             foreach (var e in sapi.World.GetEntitiesAround(at, r, r, x => x.Alive && x is EntityAgent))
@@ -198,8 +232,8 @@ namespace Murmur
                 if (e is EntityMurmur || IsBlighted(e)) continue;
                 double d = e.ServerPos.DistanceTo(at);
                 float k = (float)Math.Clamp(1 - d / (r + 1), 0.2, 1);
-                e.ReceiveDamage(src, Config.PlasmaDamage * k);
-                if (CanBeInfected(e)) AddInfection(e, Config.PlasmaInfection * k);
+                if (damage > 0) e.ReceiveDamage(src, damage * k);
+                if (CanBeInfected(e)) AddInfection(e, infection * k);
             }
             // the ground it splashes rots (orphan rot withers again unless a heart claims it)
             var c = at.AsBlockPos;
@@ -216,6 +250,16 @@ namespace Murmur
                 var g = c.Copy(); g.Y = BA.GetTerrainMapheightAt(g);
                 TryCreateHeart(g, false, out _, "spore plasma");
             }
+        }
+
+        SimpleParticleProperties burstFx;
+        void BurstFx(Vec3d at, float r)
+        {
+            burstFx ??= new SimpleParticleProperties(30, 20, ColorUtil.ToRgba(200, 190, 120, 230), new Vec3d(), new Vec3d(),
+                new Vec3f(-1.2f, 0f, -1.2f), new Vec3f(1.2f, 1.2f, 1.2f), 1.6f, 0.05f, 0.5f, 1.4f, EnumParticleModel.Quad) { VertexFlags = 160 };
+            burstFx.MinPos.Set(at.X - r / 2, at.Y, at.Z - r / 2);
+            burstFx.AddPos.Set(r, 1, r);
+            sapi.World.SpawnParticles(burstFx);
         }
 
         /// <summary>For Wyrmbond: the nearest rot block within range of a point, found cheaply via colony walks.</summary>
