@@ -80,6 +80,7 @@
 						animation: "run",
 						animationSpeed: 1.4
 					},
+					{ code: "murmurmarch", priority: 1.3, movespeed: 0.026, mincooldown: 500, maxcooldown: 1500, animation: "run", animationSpeed: 1.2 },
 					{ code: "getoutofwater", priority: 1.4, movespeed: 0.02, animation: "walk", animationSpeed: 1.4 },
 					{ code: "wander", priority: 1.0, movespeed: 0.014, wanderRangeMin: 8, wanderRangeMax: 40, animation: "walk", animationSpeed: 1.3 },
 					{ code: "lookaround", priority: 0.5 }

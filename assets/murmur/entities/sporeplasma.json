@@ -1,0 +1,14 @@
+{
+	code: "sporeplasma",
+	class: "Murmur.EntitySporePlasma",
+	hitboxSize: { x: 0.25, y: 0.25 },
+	attributes: { murmurThreat: true, murmurKind: "sporeplasma" },
+	drops: [],
+	client: {
+		renderer: "Dummy",
+		behaviors: [ { code: "interpolateposition" } ]
+	},
+	server: {
+		behaviors: []
+	}
+}

@@ -158,7 +158,19 @@ class El:
         return j
 
 def kf(frame, **els):
-    return {"frame": frame, "elements": els}
+    """Keyframe. VS needs every axis of a group (rotation/offset/stretch) once any axis of it is set,
+    otherwise it errors every tick, so missing axes are filled with neutral values."""
+    out = {}
+    for name, vals in els.items():
+        v = {}
+        for k, val in vals.items():
+            v[k.replace("scale", "stretch")] = val
+        for group, neutral in (("rotation", 0), ("offset", 0), ("stretch", 1)):
+            if any(k.startswith(group) for k in v):
+                for ax in "XYZ":
+                    v.setdefault(group + ax, neutral)
+        out[name] = v
+    return {"frame": frame, "elements": out}
 
 def anim(code, frames, keyframes, end="Repeat", stop="EaseOut"):
     return {"name": code, "code": code, "quantityframes": frames, "onActivityStopped": stop, "onAnimationEnd": end, "keyframes": keyframes}
@@ -252,3 +264,39 @@ tj = {"editor": {"allAngles": False}, "textureWidth": 16, "textureHeight": 16, "
       "elements": [plane_json(plane("A", 45)), plane_json(plane("B", -45))]}
 json.dump(tj, open(os.path.join(ROOT, "shapes", "block", "rottendrils.json"), "w"), indent=1)
 print("ok")
+
+# =================== v0.2 textures (appended so earlier art stays identical) ===================
+w = h = 32
+# blighted bark: pale ribbed bark, violet rot running down it, amber blisters
+img = flesh(w, h, np.array([168, 156, 146]), np.array([120, 104, 110]), 6)
+for x in range(0, w, 4):
+    img[:, x] = img[:, x] * 0.75
+veins(img, 6, BRUISE, w, h, length=40)
+specks(img, 8, AMBER, w, h)
+save(img, np.full((h, w), 255), "block/rotbark.png")
+# trunk rings (top/bottom)
+yy, xx = np.mgrid[0:h, 0:w]
+rings = (np.sqrt((xx - 15.5) ** 2 + (yy - 15.5) ** 2) % 4 < 1.2).astype(float)
+img = mix(np.array([200, 186, 170]).astype(float), BRUISE.astype(float), rings * 0.7)
+veins(img, 3, DEEP, w, h, length=12)
+save(img, np.full((h, w), 255), "block/rotbark-top.png")
+# fungal canopy: clumps of pale caps and violet threads, with holes
+img = flesh(w, h, PALE, BRUISE, 4)
+a = (noise(w, h, 4) > 0.38).astype(float) * 255
+veins(img, 6, DEEP, w, h, alpha=a, length=18)
+specks(img, 10, AMBER, w, h, alpha=a)
+save(img, a, "block/rotleaves.png")
+# spire flesh: vertical ridges, dark maroon and violet
+img = flesh(w, h, MAROON, BRUISE, 8)
+for x in range(w):
+    img[:, x] *= 0.8 + 0.25 * math.sin(x * 0.9)
+veins(img, 5, PALE, w, h, length=30)
+specks(img, 6, AMBER, w, h)
+save(img, np.full((h, w), 255), "block/rotspire.png")
+# spire cap: glowing gills
+img = flesh(w, h, AMBER, np.array([255, 214, 150]), 4)
+for y in range(0, h, 3):
+    img[y] = img[y] * 0.55 + MAROON * 0.45
+specks(img, 20, PALE, w, h)
+save(img, np.full((h, w), 255), "block/rotspirecap.png")
+print("v0.2 ok")

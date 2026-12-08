@@ -71,6 +71,7 @@
 						animationSpeed: 1.2,
 						sound: "game:creature/drifter-aggro"
 					},
+					{ code: "murmurmarch", priority: 1.3, movespeed: 0.018, mincooldown: 500, maxcooldown: 1500, animation: "walk", animationSpeed: 1.2 },
 					{ code: "getoutofwater", priority: 1.4, movespeed: 0.015, animation: "walk", animationSpeed: 1.4 },
 					{ code: "wander", priority: 1.0, movespeed: 0.008, animation: "walk", animationSpeed: 1.0, preferredLightLevel: 6 },
 					{ code: "idle", priority: 0.9, minduration: 3000, maxduration: 9000, mincooldown: 4000, maxcooldown: 15000, animation: "idle" },

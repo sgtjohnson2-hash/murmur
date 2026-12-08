@@ -1,0 +1,20 @@
+{
+	code: "rotleaves",
+	class: "Murmur.BlockRot",
+	creativeinventory: { "general": ["*"], "murmur": ["*"] },
+	attributes: { murmurThreat: true, murmurTree: true, mapColorCode: "devastation" },
+	blockmaterial: "Leaves",
+	drawtype: "Cube",
+	renderpass: "OpaqueNoCull",
+	textures: { all: { base: "murmur:block/rotleaves" } },
+	sideopaque: { all: false },
+	sideao: { all: true },
+	emitsideao: { all: false },
+	lightAbsorption: 1,
+	replaceable: 4000,
+	resistance: 0.4,
+	collisionbox: { x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 },
+	combustibleProps: { burnTemperature: 250, burnDuration: 3 },
+	drops: [],
+	sounds: { place: "game:block/plant", break: "game:block/plant", hit: "game:block/plant", walk: "game:walk/grass" }
+}

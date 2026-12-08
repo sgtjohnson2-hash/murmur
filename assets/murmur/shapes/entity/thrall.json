@@ -927,19 +927,29 @@
      "frame": 0,
      "elements": {
       "LLeg": {
-       "rotationZ": 28
+       "rotationZ": 28,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "RLeg": {
-       "rotationZ": -28
+       "rotationZ": -28,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "LArm": {
-       "rotationZ": -18
+       "rotationZ": -18,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "RArm": {
-       "rotationZ": 12
+       "rotationZ": 12,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "Torso": {
-       "rotationY": 6
+       "rotationY": 6,
+       "rotationX": 0,
+       "rotationZ": 0
       }
      }
     },
@@ -947,19 +957,29 @@
      "frame": 15,
      "elements": {
       "LLeg": {
-       "rotationZ": -28
+       "rotationZ": -28,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "RLeg": {
-       "rotationZ": 28
+       "rotationZ": 28,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "LArm": {
-       "rotationZ": 18
+       "rotationZ": 18,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "RArm": {
-       "rotationZ": -12
+       "rotationZ": -12,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "Torso": {
-       "rotationY": -6
+       "rotationY": -6,
+       "rotationX": 0,
+       "rotationZ": 0
       }
      }
     }
@@ -976,19 +996,29 @@
      "frame": 0,
      "elements": {
       "LLeg": {
-       "rotationZ": 40
+       "rotationZ": 40,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "RLeg": {
-       "rotationZ": -40
+       "rotationZ": -40,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "LArm": {
-       "rotationZ": -30
+       "rotationZ": -30,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "RArm": {
-       "rotationZ": 20
+       "rotationZ": 20,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "Torso": {
-       "rotationZ": 10
+       "rotationZ": 10,
+       "rotationX": 0,
+       "rotationY": 0
       }
      }
     },
@@ -996,19 +1026,29 @@
      "frame": 10,
      "elements": {
       "LLeg": {
-       "rotationZ": -40
+       "rotationZ": -40,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "RLeg": {
-       "rotationZ": 40
+       "rotationZ": 40,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "LArm": {
-       "rotationZ": 30
+       "rotationZ": 30,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "RArm": {
-       "rotationZ": -20
+       "rotationZ": -20,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "Torso": {
-       "rotationZ": 10
+       "rotationZ": 10,
+       "rotationX": 0,
+       "rotationY": 0
       }
      }
     }
@@ -1025,10 +1065,14 @@
      "frame": 0,
      "elements": {
       "Torso": {
-       "rotationZ": 0
+       "rotationZ": 0,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "Head": {
-       "rotationY": 0
+       "rotationY": 0,
+       "rotationX": 0,
+       "rotationZ": 0
       }
      }
     },
@@ -1036,11 +1080,14 @@
      "frame": 30,
      "elements": {
       "Torso": {
-       "rotationZ": 5
+       "rotationZ": 5,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "Head": {
        "rotationY": 14,
-       "rotationX": 8
+       "rotationX": 8,
+       "rotationZ": 0
       }
      }
     }
@@ -1057,10 +1104,14 @@
      "frame": 0,
      "elements": {
       "LArm": {
-       "rotationZ": 0
+       "rotationZ": 0,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "RArm": {
-       "rotationZ": 0
+       "rotationZ": 0,
+       "rotationX": 0,
+       "rotationY": 0
       }
      }
     },
@@ -1068,13 +1119,19 @@
      "frame": 8,
      "elements": {
       "LArm": {
-       "rotationZ": -110
+       "rotationZ": -110,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "RArm": {
-       "rotationZ": -120
+       "rotationZ": -120,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "Torso": {
-       "rotationZ": -10
+       "rotationZ": -10,
+       "rotationX": 0,
+       "rotationY": 0
       }
      }
     },
@@ -1082,13 +1139,19 @@
      "frame": 13,
      "elements": {
       "LArm": {
-       "rotationZ": -20
+       "rotationZ": -20,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "RArm": {
-       "rotationZ": -10
+       "rotationZ": -10,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "Torso": {
-       "rotationZ": 25
+       "rotationZ": 25,
+       "rotationX": 0,
+       "rotationY": 0
       }
      }
     },
@@ -1096,13 +1159,19 @@
      "frame": 19,
      "elements": {
       "LArm": {
-       "rotationZ": 0
+       "rotationZ": 0,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "RArm": {
-       "rotationZ": 0
+       "rotationZ": 0,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "Torso": {
-       "rotationZ": 0
+       "rotationZ": 0,
+       "rotationX": 0,
+       "rotationY": 0
       }
      }
     }
@@ -1119,7 +1188,9 @@
      "frame": 0,
      "elements": {
       "Torso": {
-       "rotationZ": 0
+       "rotationZ": 0,
+       "rotationX": 0,
+       "rotationY": 0
       }
      }
     },
@@ -1127,10 +1198,14 @@
      "frame": 4,
      "elements": {
       "Torso": {
-       "rotationZ": -18
+       "rotationZ": -18,
+       "rotationX": 0,
+       "rotationY": 0
       },
       "Head": {
-       "rotationZ": -10
+       "rotationZ": -10,
+       "rotationX": 0,
+       "rotationY": 0
       }
      }
     },
@@ -1138,7 +1213,9 @@
      "frame": 9,
      "elements": {
       "Torso": {
-       "rotationZ": 0
+       "rotationZ": 0,
+       "rotationX": 0,
+       "rotationY": 0
       }
      }
     }
@@ -1155,7 +1232,9 @@
      "frame": 0,
      "elements": {
       "Hips": {
-       "rotationX": 0
+       "rotationX": 0,
+       "rotationY": 0,
+       "rotationZ": 0
       }
      }
     },
@@ -1164,7 +1243,11 @@
      "elements": {
       "Hips": {
        "rotationX": 90,
-       "offsetY": -2
+       "offsetY": -2,
+       "rotationY": 0,
+       "rotationZ": 0,
+       "offsetX": 0,
+       "offsetZ": 0
       }
      }
     },
@@ -1173,7 +1256,11 @@
      "elements": {
       "Hips": {
        "rotationX": 88,
-       "offsetY": -2
+       "offsetY": -2,
+       "rotationY": 0,
+       "rotationZ": 0,
+       "offsetX": 0,
+       "offsetZ": 0
       }
      }
     }
