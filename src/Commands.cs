@@ -22,7 +22,7 @@ namespace Murmur
                         var sb = new StringBuilder();
                         var spawn = api.World.DefaultSpawnPosition.AsBlockPos;
                         foreach (var h in sys.Hearts)
-                            sb.AppendLine($"Heart at {h.X - spawn.X}, {h.Y}, {h.Z - spawn.Z} (relative to spawn) hp {h.Hp:0}/{sys.Config.HeartMaxHealth:0}, biomass {h.Biomass}, radius {sys.CurrentRadius(h)}, pods {h.Pods.Count}, towers {h.Towers.Count(t => t.Complete)}/{h.Towers.Count}");
+                            sb.AppendLine($"Heart at {h.X - spawn.X}, {h.Y}, {h.Z - spawn.Z} (relative to spawn) hp {h.Hp:0}/{sys.Config.HeartMaxHealth:0}, biomass {h.Biomass}, radius {sys.CurrentRadius(h)}, pods {h.Pods.Count}, towers {h.Towers.Count(t => t.Complete)}/{h.Towers.Count}{(h.Prime ? $", PRIME, buried {h.Depth} deep" : "")}");
                         return TextCommandResult.Success(sb.ToString());
                     })
                 .EndSubCommand()
@@ -83,6 +83,8 @@ namespace Murmur
                         var m = sys.Mind;
                         var sb = new StringBuilder();
                         sb.AppendLine($"Goal: {m.Goal}{(m.GoalPlace != null ? " -> " + m.GoalPlace : "")}  hunger {m.Hunger:0.00}  fear {m.Fear:0.00}  wrath {m.Wrath:0.00}  load factor {sys.LoadFactor:0.00}");
+                        var prime = sys.Hearts.FirstOrDefault(h => h.Prime);
+                        sb.AppendLine($"Phase: {m.Phase}{(m.PhaseWhy != null ? " (" + m.PhaseWhy + ")" : "")}" + (prime != null ? $"  prime heart at {prime.X},{prime.Y},{prime.Z} depth {prime.Depth}/{sys.Config.PrimeBurrowDepth}" : ""));
                         foreach (var g in m.Grudges.OrderByDescending(x => x.Value.Score).Take(5))
                             sb.AppendLine($"  grudge: {g.Value.Name} {g.Value.Score:0.0} (hearts burned {g.Value.Burned})");
                         foreach (var s in sys.Settlements.Take(6))
@@ -90,6 +92,11 @@ namespace Murmur
                         sb.AppendLine($"  heard by {m.Heard.Count} players, {m.TruceUntil.Count} truces");
                         return TextCommandResult.Success(sb.ToString());
                     })
+                .EndSubCommand()
+                .BeginSubCommand("phase")
+                    .WithDescription("Force the mind to lurk (hide) or rise (attack), for testing")
+                    .WithArgs(api.ChatCommands.Parsers.WordRange("phase", "lurk", "rise"))
+                    .HandleWith(args => TextCommandResult.Success(sys.ForcePhase((string)args[0])))
                 .EndSubCommand()
                 .BeginSubCommand("purge")
                     .WithDescription("Kill every heart (rot left behind withers over time)")

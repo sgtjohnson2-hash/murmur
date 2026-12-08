@@ -79,6 +79,7 @@ namespace Murmur
             cloud = false;
             if (InfectionOf(e) >= Config.VoiceMinInfection) return true;
             if (InCloud(e)) { cloud = true; return true; }
+            if (Lurking) return false; // while it hides, standing near a heart tells you nothing
             var h = NearestHeart(e.ServerPos.XYZ, out double d);
             return h != null && d <= Config.VoiceHeartRange;
         }
@@ -86,7 +87,7 @@ namespace Murmur
         long Cooldown(Entity e)
         {
             float t = Math.Clamp(InfectionOf(e), 0, 1);
-            return (long)(1000 * (Config.VoiceMaxSeconds + (Config.VoiceMinSeconds - Config.VoiceMaxSeconds) * t) * (0.8 + rand.NextDouble() * 0.4));
+            return (long)(1000 * (Config.VoiceMaxSeconds + (Config.VoiceMinSeconds - Config.VoiceMaxSeconds) * t) * (0.8 + rand.NextDouble() * 0.4) * (Lurking ? 2 : 1));
         }
 
         void VoiceTick(float dt)
@@ -124,6 +125,14 @@ namespace Murmur
                 return;
             }
             if (inCloud && rand.NextDouble() < 0.5) { Say(p, Line("cloud", vars)); return; }
+
+            // while it lurks it is patient: no threats, no boasts, nothing that points at it
+            if (Lurking)
+            {
+                if (InfectionOf(e) >= 0.4f && !IsWilling(e) && rand.NextDouble() < 0.5) { Ask(p, "tempt", "join", null, vars); return; }
+                Say(p, Line(rand.NextDouble() < 0.5 ? "lurk" : "whisper", vars));
+                return;
+            }
 
             // a burner: threats, and maybe a bargain for their settlement
             if (mind.Grudges.TryGetValue("player:" + uid, out var g) && g.Score >= 1)

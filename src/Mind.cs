@@ -28,6 +28,10 @@ namespace Murmur
         public HashSet<string> Heard = new();
         public Dictionary<string, long> TruceUntil = new();   // player uid -> unix seconds
         public string Goal = "grow";
+        /// <summary>"lurk": hide, spread quietly, plant hearts in empty land. "rise": raid and build towers.</summary>
+        public string Phase = "lurk";
+        public string PhaseWhy;
+        public long PhaseSinceUnix;
         public string GoalPlace;
         public double GoalX, GoalZ;
     }
@@ -141,6 +145,8 @@ namespace Murmur
         void OnHeartLost(HeartData h)
         {
             mind.Fear = Math.Min(1, mind.Fear + 0.35f);
+            if (h.Prime) h.Prime = false; // a new seat is chosen at the next thought
+            if (Lurking) Rise("a heart was burned out");
             if (h.LastBurner != null && mind.Grudges.TryGetValue(h.LastBurner, out var g)) { g.Score = Math.Min(10, g.Score + 1); g.Burned++; }
             VoiceToNearby(h.Pos.ToVec3d(), 80, "grief", null);
         }
@@ -207,6 +213,12 @@ namespace Murmur
 
             var bodies = sapi.World.LoadedEntities.Values.OfType<EntityMurmur>().Where(e => e.Alive).ToList();
 
+            // 0) the prime heart digs itself in; the mind decides whether it is still time to hide
+            EnsurePrime();
+            var prime = PrimeHeart;
+            if (prime != null) TryBurrow(prime);
+            UpdatePhase(prime);
+
             // 1) defend a burning heart
             var burning = hearts.Values.FirstOrDefault(h => Now < h.BurningUntilMs && Loaded(h.Pos));
             if (burning != null)
@@ -224,6 +236,13 @@ namespace Murmur
             {
                 SetGoal("hide", null, null);
                 BiasGrowth(null, true);
+                return;
+            }
+
+            // 2b) lurk: no raids, no towers, quiet growth away from people, new hearts in empty land
+            if (Lurking)
+            {
+                LurkThink(bodies);
                 return;
             }
 
@@ -323,7 +342,7 @@ namespace Murmur
         {
             var goal = AiTaskMurmurMarch.GetGoal(body, out string why);
             AiTaskMurmurMarch.ClearGoal(body);
-            if (why == "seed" && body is EntityMurmur crawler && crawler.Alive)
+            if (why == "seed" && body is EntityMurmur crawler && crawler.Alive && (!Lurking || EmptyLand(crawler.ServerPos.XYZ)))
             {
                 var p = crawler.ServerPos;
                 var ground = new BlockPos((int)Math.Floor(p.X), (int)Math.Floor(p.Y - 0.1), (int)Math.Floor(p.Z), p.Dimension);

@@ -35,6 +35,18 @@ and the whole colony withers.
 
 Every number above is in `ModConfig/murmur.json` (created on first server start).
 
+## v0.3.1: the hidden heart
+
+The mind's seat is its **prime heart** (the oldest, biggest one). It does not sit in the open.
+
+- **It burrows.** Every `BurrowMinutes` (3) the prime sinks one block, down to `PrimeBurrowDepth` (4). The earth closes over it: the old surface turns back into rot, and below that plain soil. Surface fire reaches only 2 blocks down, so burning the rot on top does nothing to it. You have to find the centre of the rot and dig. It never digs into a cave or water.
+- **It lurks first.** While lurking it raids nobody, builds no towers, grows away from the nearest people, calls wandering bodies home, and sends crawlers to plant new hearts in empty land (at least `LurkSettlementDistance`, 150 blocks, from anyone). Its voice is quieter and only misleads ("Nothing grows here. Walk on."). Standing near a heart no longer lets you hear it; only infection or a spore cloud does.
+- **It rises** when its spread is large (`RiseBiomass` 2000 across all hearts, or `RiseHearts` 4 hearts), or when it is threatened: the prime heart burns, any heart is burned out, or a person stands within `PrimeThreatRange` (6) blocks over the buried prime. Then everything from v0.3 applies: towers, wind-timed clouds, raids, threats.
+- If it is beaten back to one heart and is afraid, after at least `MinRiseMinutes` (20) it goes back into hiding.
+- **Outbreaks** start under trees or overhangs where possible, and while it lurks only far from people, with no rumor message.
+- Admin: `/murmur mind` shows the phase, why, and the prime's depth. `/murmur list` marks the prime. `/murmur phase lurk|rise` forces a phase for testing.
+- Set `HiddenHeartEnabled` to false to get the 0.3.0 behaviour.
+
 ## v0.3: one mind
 Every heart, thrall, crawler, tower and cloud is a body of one mind.
 
@@ -98,6 +110,9 @@ New testing commands: `/murmur tower` (finish a tower at the nearest heart now),
 `/murmur list` · `/murmur seed` (plant a heart in front of you, ignores caps) · `/murmur burn` (kill nearest heart) · `/murmur purge` (kill all hearts) · `/murmur stats`
 
 ## For other mods (Holy Order knights)
+
+Since 0.3.1 a buried heart (`MurmurSystem.IsHeartHidden(h)`, depth 2 or more) should not be looked up through `NearestHeart` by AI: knights should find it the way a player would, by going to the middle of the rot and digging.
+
 Hard-dependency-free hooks:
 - Block attributes: every Murmur block has `murmurThreat: true`; the heart also `murmurHeart: true`, pods `murmurPod: true`, trees `murmurTree: true`, towers `murmurTower: true` (cap `murmurTowerCap: true`).
 - Creatures: `murmur:thrall`, `murmur:crawler` (`IsMurmurEntity`). Spore clouds: `murmur:sporecloud` (`IsSporeCloud`), not fightable, avoid or burn under them.

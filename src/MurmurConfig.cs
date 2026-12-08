@@ -37,7 +37,8 @@ namespace Murmur
                 BiomassPerTower = 300; TowerGrowSeconds = 45f; CloudLifetimeSeconds = 120f; CloudRainWashout = 0.5f;
                 CarrierThreshold = 0.5f; CarrierShedChance = 0.01f;
             }
-            ConfigVersion = 5;
+            // v6 (0.3.1) only adds new fields; their defaults come from the field initialisers
+            ConfigVersion = 6;
         }
 
         // ---------- Master switches ----------
@@ -232,6 +233,24 @@ namespace Murmur
         public bool CloudsWaitForWind = true;
         public float CloudWindAimDegrees = 35f;
         /// <summary>Entity codes the mind treats as people (settlements, raids, voice). Globs on the full code.</summary>
+        // ---- 0.3.1: the hidden heart (Bill: "stay hidden, lay in waiting, spread as much as possible before it attacks") ----
+        /// <summary>The prime heart (the mind's seat) burrows underground, and the mind lurks before it rises.</summary>
+        public bool HiddenHeartEnabled = true;
+        /// <summary>Minutes between each one-block step the prime heart sinks.</summary>
+        public float BurrowMinutes = 3f;
+        /// <summary>How deep (blocks below its starting spot) the prime heart sinks. Surface fire reaches 2 blocks.</summary>
+        public int PrimeBurrowDepth = 4;
+        /// <summary>Lurk ends (the mind rises and raids) once all hearts together hold this much biomass...</summary>
+        public int RiseBiomass = 2000;
+        /// <summary>...or once it has this many hearts...</summary>
+        public int RiseHearts = 4;
+        /// <summary>...or when someone stands this close (horizontally, blocks) over the buried prime heart.</summary>
+        public int PrimeThreatRange = 6;
+        /// <summary>While lurking, new hearts (crawler seeds and outbreaks) only take root this far from any people.</summary>
+        public int LurkSettlementDistance = 150;
+        /// <summary>Once risen, it stays risen at least this long before it may go back into hiding.</summary>
+        public float MinRiseMinutes = 20f;
+
         public List<string> PeopleCodes = new() { "game:player", "holyorder:*", "game:trader-*", "game:villager-*", "*:ork-*", "*goblin*", "wyrmbond:*" };
 
         // ---------- The voice (0.3) ----------

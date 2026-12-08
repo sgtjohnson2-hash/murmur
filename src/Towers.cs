@@ -15,6 +15,7 @@ namespace Murmur
         void TryStartTower(HeartData h)
         {
             if (spireId == 0 || capId == 0) return;
+            if (Lurking) return; // towers can be seen for miles; none while it hides
             if (h.Towers.Count >= Config.MaxTowersPerHeart) return;
             if (h.Biomass < (h.Towers.Count + 1) * Config.BiomassPerTower) return;
             for (int attempt = 0; attempt < 4; attempt++)

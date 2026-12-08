@@ -21,6 +21,11 @@ namespace Murmur
         public int Biomass;
         public List<int[]> Pods = new();
         public List<TowerData> Towers = new();
+        /// <summary>The mind's seat. Burrows underground and is the last to be risked.</summary>
+        public bool Prime;
+        /// <summary>Blocks the heart has sunk below where it was born. The surface sits at Y + Depth.</summary>
+        public int Depth;
+        [JsonIgnore] public long NextBurrowMs;
         [JsonIgnore] public long BurningUntilMs;
         [JsonIgnore] public long NextCloudMs;
         [JsonIgnore] public float SpreadCarry;
@@ -29,6 +34,8 @@ namespace Murmur
         [JsonIgnore] public List<BlockPos> Frontier = new();
         [JsonIgnore] public long NextSpawnMs;
         [JsonIgnore] public BlockPos Pos => new BlockPos(X, Y, Z);
+        /// <summary>Where the heart was born (on top of the ground). Same as Pos unless it burrowed.</summary>
+        [JsonIgnore] public BlockPos SurfacePos => new BlockPos(X, Y + Depth, Z);
         [JsonIgnore] public string Key => X + "," + Y + "," + Z;
     }
 
@@ -297,7 +304,8 @@ namespace Murmur
         /// <summary>Random walk over connected rot from the heart; returns a frontier block next to the rot, or a rot block if wantRot.</summary>
         BlockPos Walk(HeartData h, bool wantRot)
         {
-            var pos = h.Pos.DownCopy();
+            var pos = h.Depth > 0 ? WalkStart(h) : h.Pos.DownCopy();
+            if (pos == null) return null;
             if (!IsRotGround(BA.GetBlock(pos).Id)) return wantRot ? null : pos;
             int r = Radius(h);
             int steps = 8 + rand.Next(r * 3 + 1);
@@ -592,19 +600,24 @@ namespace Murmur
             var players = sapi.World.AllOnlinePlayers.OfType<IServerPlayer>().Where(p => p.Entity != null && p.WorldData.CurrentGameMode == EnumGameMode.Survival).ToList();
             if (players.Count == 0) return;
             var pl = players[rand.Next(players.Count)];
-            for (int i = 0; i < 12; i++)
+            // it starts where nobody looks: under trees or overhangs, away from people while it lurks
+            double minD = Lurking ? Math.Max(Config.OutbreakMinDistance, Config.LurkSettlementDistance) : Config.OutbreakMinDistance;
+            double maxD = Math.Max(minD + 20, Config.OutbreakMaxDistance);
+            for (int i = 0; i < 16; i++)
             {
                 double ang = rand.NextDouble() * Math.PI * 2;
-                double dist = Config.OutbreakMinDistance + rand.NextDouble() * (Config.OutbreakMaxDistance - Config.OutbreakMinDistance);
+                double dist = minD + rand.NextDouble() * (maxD - minD);
                 int x = (int)(pl.Entity.ServerPos.X + Math.Cos(ang) * dist);
                 int z = (int)(pl.Entity.ServerPos.Z + Math.Sin(ang) * dist);
                 var probe = new BlockPos(x, 0, z, pl.Entity.ServerPos.Dimension);
                 if (!Loaded(new BlockPos(x, (int)pl.Entity.ServerPos.Y, z, probe.dimension))) continue;
                 int y = BA.GetTerrainMapheightAt(probe);
                 var ground = new BlockPos(x, y, z, probe.dimension);
+                if (i < 12 && !IsCovered(ground)) continue;               // prefer hidden spots, settle for open ones late
+                if (Lurking && !EmptyLand(ground.ToVec3d())) continue;
                 if (TryCreateHeart(ground, false, out _, "outbreak"))
                 {
-                    if (Config.OutbreakRumor)
+                    if (Config.OutbreakRumor && !Lurking)
                     {
                         string dir = Compass(x - pl.Entity.ServerPos.X, z - pl.Entity.ServerPos.Z);
                         foreach (var p in players)
