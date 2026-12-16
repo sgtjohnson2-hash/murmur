@@ -43,7 +43,13 @@ namespace Murmur
                 // 0.5.0: Bill: all animals can be infected
                 InfectionImmune.RemoveAll(c => c == "game:fish-*" || c == "game:butterfly-*");
             }
-            ConfigVersion = 8;
+            if (ConfigVersion < 9)
+            {
+                // 0.5.1: full server mod set. The blight takes living flesh only: undead, spirits, insects-as-lights, machines
+                // and vehicles from the other server mods can't carry it (testkit on all 30 mods).
+                foreach (var c in ModdedImmune) if (!InfectionImmune.Contains(c)) InfectionImmune.Add(c);
+            }
+            ConfigVersion = 9;
         }
 
         // ---------- Master switches ----------
@@ -126,6 +132,14 @@ namespace Murmur
         /// <summary>Animals and NPCs at full infection turn into Murmur creatures.</summary>
         public bool CreaturesTurn = true;
         /// <summary>Entity codes that never get infected (wildcards). Players are handled separately.</summary>
+        /// <summary>Non-living or non-flesh entities of the other server mods (added to InfectionImmune; a missing mod's codes just never match).</summary>
+        public static readonly string[] ModdedImmune = {
+            "fantasycreatures:skeleton*", "fantasycreatures:surface_skeleton*", "fantasycreatures:slime*",
+            "primitivesurvival:livingdead*", "primitivesurvival:skullofthedead*", "primitivesurvival:willowisp*",
+            "primitivesurvival:fireflies*", "primitivesurvival:bioluminescent*",
+            "runelore:risen*", "runelore:*spell*", "runelore:*bolt*", "runelore:*explosion*",
+            "orderairships:*", "rustyshell122:*", "riflemod122:*", "forgottenfirearms:*", "carryon:*",
+        };
         public List<string> InfectionImmune = new() { "murmur:*", "game:drifter-*", "game:shiver-*", "game:bowtorn-*", "game:bell*", "game:locust-*", "game:eidolon*", "game:erel*", "game:mechhelper*", "game:boat*", "game:mannequin*", "game:strawdummy*" };
         /// <summary>Creatures lighter than this become crawlers when they turn, heavier ones become thralls.</summary>
         public float ThrallMinWeight = 30f;
